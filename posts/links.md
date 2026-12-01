@@ -23,3 +23,4 @@ eleventyExcludeFromCollections: true
 
 [Medicine Hat TV appearances (from 1994) on YouTube](https://www.youtube.com/playlist?list=PL8HqEsHojIXPM3Nn-1xxiXzWyiu_Mn-T6)
 
+[Christopher Delaurenti said some nice things previewing Degenerate Art Orchestra's show back in 2005 - "Ben McAllister’s Sleeping with the Radio On has a charming, wish-I-thought-of-it ending.."](https://www.thestranger.com/music/classical-jazz-avant-20853/)

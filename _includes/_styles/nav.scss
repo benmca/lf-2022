@@ -45,15 +45,16 @@ $toggle: 15vmin;
 }
 .nav-option {
     $fontSize: 4vmin;
+    // The whole nav is about $navFit font-sizes wide (text + padding). Capping the
+    // font at the page width / $navFit keeps it on one line on narrow screens.
+    // Re-measure and bump this when nav items are added.
+    $navFit: 27;
     position: relative;
     height: 100%;
-    padding:
-            calc(#{$fontSize} / 2)
-            calc(#{$fontSize} / 4)
-            calc(#{$fontSize} / 4)
-            calc(#{$fontSize} / 4);
+    padding: 0.5em 0.25em 0.25em 0.25em;
     margin: 0;
-    font-size: #{$fontSize};
+    font-size: min(#{$fontSize}, calc((100vw - 20px) / #{$navFit}));
+    white-space: nowrap;
     font-weight: 400;
 
 
