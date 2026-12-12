@@ -3,6 +3,7 @@ const markdownIt = require("markdown-it");
 const sass = require("sass");
 const path = require("node:path");
 const fs = require("node:fs");
+const crypto = require("node:crypto");
 const nj = require("nunjucks");
 const pluginRss = require("@11ty/eleventy-plugin-rss");
 const cheerio = require('cheerio');
@@ -80,6 +81,19 @@ module.exports = function (eleventyConfig) {
 
     eleventyConfig.addFilter("thumb", function (string) {
         return string.replace('/img/', '/thumbs/');
+    });
+
+    // /main/js/x.js → /main/js/x.js?v=<content hash>. The server caches static
+    // files for a year, so the URL must change whenever the file does.
+    eleventyConfig.addFilter("hashed", function (url) {
+        const file = url.replace(/^\/main\//, "");
+        try {
+            const hash = crypto.createHash("md5")
+                .update(fs.readFileSync(file)).digest("hex").slice(0, 8);
+            return `${url}?v=${hash}`;
+        } catch (e) {
+            return url;
+        }
     });
 
     // /img/x/y.png (optionally /main-prefixed) → /display/x/y.webp, made by make_images.sh

@@ -1,4 +1,6 @@
-window.addEventListener('load', function() {
+// DOMContentLoaded, not load: load waits for every image on the page, which
+// left the play button dead until artwork finished downloading
+window.addEventListener('DOMContentLoaded', function() {
   (function(vWin) {
     'use strict';
     var vDoc = vWin.document,
@@ -165,7 +167,32 @@ window.addEventListener('load', function() {
           jsPlayer.player.load();
         }
         jsPlayer.waitForDuration();
+        jsPlayer.prefetchNextImage();
     };
+      // Warm the cache with the upcoming track's artwork so the next track
+      // change doesn't wait on a fresh request competing with the audio
+      jsPlayer.prefetchNextImage = function jsPlayerPrefetchNextImage() {
+        var nextIdx = null;
+        if (jsPlayer.shuffleEnabled) {
+          if (jsPlayer.shuffleQueue.length > 0) {
+            nextIdx = jsPlayer.findIndexById(jsPlayer.shuffleQueue[0]);
+          }
+        } else if (jsPlayer.idx + 1 < jsPlayer.tracks.length) {
+          nextIdx = jsPlayer.idx + 1;
+        }
+        if (nextIdx !== null && jsPlayer.tracks[nextIdx].imgurl) {
+          jsPlayer.prefetchImg = new Image();
+          jsPlayer.prefetchImg.src = jsPlayer.tracks[nextIdx].imgurl;
+        }
+      };
+      // Show a track: keep playing if we were, otherwise just load it
+      jsPlayer.showTrack = function jsPlayerShowTrack(idx) {
+        if (jsPlayer.playing) {
+          jsPlayer.playTrack(idx);
+        } else {
+          jsPlayer.loadTrack(idx);
+        }
+      };
       jsPlayer.playTrack = function jsPlayerPlayTrack(idx, options) {
         jsPlayer.loadTrack(idx);
         if (options && options.resetShuffle && jsPlayer.shuffleEnabled) {
@@ -468,7 +495,12 @@ window.addEventListener('load', function() {
       jsPlayer.toggleShuffle = function jsPlayerToggleShuffle() {
         jsPlayer.shuffleEnabled = !jsPlayer.shuffleEnabled;
         if (jsPlayer.shuffleEnabled) {
+          // Jump straight to a random track; prev returns to the one we left
           jsPlayer.resetShuffleQueue();
+          var nextIdx = jsPlayer.getNextIdx();
+          if (nextIdx !== null) {
+            jsPlayer.showTrack(nextIdx);
+          }
         } else {
           jsPlayer.shuffleQueue = [];
           jsPlayer.shuffleHistory = [];
@@ -477,6 +509,12 @@ window.addEventListener('load', function() {
       };
       jsPlayer.toggleOrder = function jsPlayerToggleOrder() {
         jsPlayer.applyOrder(jsPlayer.order === 'desc' ? 'asc' : 'desc');
+        // Show the new first track (the old last one)
+        jsPlayer.showTrack(0);
+        if (jsPlayer.shuffleEnabled) {
+          jsPlayer.resetShuffleQueue();
+          jsPlayer.prefetchNextImage();
+        }
       };
       jsPlayer.getNextIdx = function jsPlayerGetNextIdx() {
         if (jsPlayer.shuffleEnabled) {
