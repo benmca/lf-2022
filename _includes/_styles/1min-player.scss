@@ -101,6 +101,10 @@ input[type=range]::-ms-range-track {
 .player-wrap .artist-text {
   padding: 0.25em 0;
 }
+.player-wrap .post-link {
+  color: inherit;
+  text-decoration: none;
+}
 .player-wrap .big-play-button,
 .player-wrap .big-pause-button,
 .player-wrap .play-button,

@@ -44,7 +44,8 @@ window.addEventListener('DOMContentLoaded', function() {
         shuffleButton: (jsPlayer.querySelector('.shuffle-button') || {
           style: {}
         }),
-        titleText: (jsPlayer.querySelector('.title-text') || {
+        titleText: (jsPlayer.querySelector('.title-text .title-link') ||
+          jsPlayer.querySelector('.title-text') || {
           style: {}
         }),
         artistText: (jsPlayer.querySelector('.artist-text') || {
@@ -161,6 +162,15 @@ window.addEventListener('DOMContentLoaded', function() {
         document.getElementById("thing").style.backgroundImage = "url('" + (jsPlayer.tracks[idx].imgurl ? jsPlayer.tracks[idx].imgurl : " ") + "')";
 
         jsPlayer.posturl = jsPlayer.tracks[idx].posturl;
+        // Real links (target=_blank), so click, middle-click and the
+        // right-click menu all work as expected
+        Array.prototype.forEach.call(jsPlayer.wrap.querySelectorAll('.post-link'), function(link) {
+          if (jsPlayer.posturl) {
+            link.href = jsPlayer.posturl;
+          } else {
+            link.removeAttribute('href');
+          }
+        });
         jsPlayer.idx = idx;
         jsPlayer.currentTrackId = jsPlayer.tracks[idx].id;
         if (jsPlayer.player.load) {
@@ -305,12 +315,6 @@ window.addEventListener('DOMContentLoaded', function() {
             jsPlayer.idx = 0;
             jsPlayer.loadTrack(jsPlayer.idx);
           }
-        }
-      };
-      jsPlayer.titleClicked = function jsPlayerTitleClicked(event) {
-        event.preventDefault();
-        if (jsPlayer.posturl) {
-          window.location.href = jsPlayer.posturl;
         }
       };
       jsPlayer.playlistButtonClicked = function jsPlayerPlaylistButtonClicked() {
@@ -625,7 +629,6 @@ window.addEventListener('DOMContentLoaded', function() {
               jsPlayer.seekBar.addEventListener('input', jsPlayer.updateSeek, true);
               jsPlayer.seekBar.addEventListener('change', jsPlayer.seekReleased, true);
             }
-            jsPlayer.titleText.addEventListener('click', jsPlayer.titleClicked)
             jsPlayer.wrap.className += ' enabled';
             jsPlayer.loadTrack(jsPlayer.idx);
           }
