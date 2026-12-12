@@ -1,4 +1,9 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["mutagen", "pyyaml"]
+# ///
+# Run with: uv run update_mp3_metadata.py  (uv provides the deps; no venv needed)
 import os
 import re
 import glob
@@ -55,6 +60,11 @@ def update_front_matter(file_path, mp3_data):
             mp3_data['break_post'] = True
             mp3_data['original_post_number'] = original_post_number
     
+    # Skip the write when nothing changed, so mtimes stay put and the
+    # Eleventy watcher / --incremental don't see ~1000 touched files
+    if all(front_matter.get(k) == v for k, v in mp3_data.items()):
+        return None
+
     # Update with MP3 data
     front_matter.update(mp3_data)
     
@@ -124,13 +134,12 @@ def process_minutes():
         if not mp3_data:
             continue
         
-        print(f"Updating {md_file}: duration={mp3_data['duration']}s, size={mp3_data['length']} bytes")
-        
-        # Update the markdown file
-        if update_front_matter(md_file, mp3_data):
-            print(f"Successfully updated {md_file}")
-        else:
-            print(f"Failed to update {md_file})")
+        # Update the markdown file (None = already up to date)
+        result = update_front_matter(md_file, mp3_data)
+        if result:
+            print(f"Updated {md_file}: duration={mp3_data['duration']}, size={mp3_data['length']} bytes")
+        elif result is False:
+            print(f"Failed to update {md_file}")
 
 if __name__ == "__main__":
     process_minutes()

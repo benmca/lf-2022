@@ -1,3 +1,3 @@
 #!/bin/bash
-# Fast local iteration: keeps _site, skips thumbs + mp3 metadata, rebuilds only changed files
-npx @11ty/eleventy --serve --incremental
+# Fast local iteration: skips image + mp3 metadata prep, just builds and serves
+npx @11ty/eleventy --serve
