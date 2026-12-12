@@ -84,7 +84,7 @@
       {% for post in playerTracks | reverse %}
         {% if post.data.audio and '2025.05.break' not in post.data.tags %}
           <li>
-            <a href="{{ post.data.audio }}" data-artist="Ben McAllister" data-posturl="{{ post.url | url }}" data-imgurl="{{ post.data.bgImg | url }}" data-duration="{{ post.data.duration }}">{{ post.data.date | friendlyDate('dd LLLL yyyy') }}</a>
+            <a href="{{ post.data.audio }}" data-artist="Ben McAllister" data-posturl="{{ post.url | url }}" data-imgurl="{{ post.data.bgImg | url | display }}" data-duration="{{ post.data.duration }}">{{ post.data.date | friendlyDate('dd LLLL yyyy') }}</a>
           </li>
         {% endif %}
       {% endfor %}

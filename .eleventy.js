@@ -2,6 +2,7 @@ const { DateTime } = require("luxon");
 const markdownIt = require("markdown-it");
 const sass = require("sass");
 const path = require("node:path");
+const fs = require("node:fs");
 const nj = require("nunjucks");
 const pluginRss = require("@11ty/eleventy-plugin-rss");
 const cheerio = require('cheerio');
@@ -49,7 +50,12 @@ module.exports = function (eleventyConfig) {
         }
     });
 
-    eleventyConfig.addPassthroughCopy("img");
+    // img/1min originals (~1.3GB) are not deployed; pages use display/ WebP copies.
+    // Plain paths, not a glob, so the dev server's passthrough emulation still works.
+    fs.readdirSync("img")
+        .filter(name => name !== "1min" && !name.startsWith("."))
+        .forEach(name => eleventyConfig.addPassthroughCopy(`img/${name}`));
+    eleventyConfig.addPassthroughCopy("display");
     eleventyConfig.addPassthroughCopy("thumbs");
     eleventyConfig.addPassthroughCopy("episode_images");
     eleventyConfig.addPassthroughCopy("snd");
@@ -74,6 +80,12 @@ module.exports = function (eleventyConfig) {
 
     eleventyConfig.addFilter("thumb", function (string) {
         return string.replace('/img/', '/thumbs/');
+    });
+
+    // /img/x/y.png (optionally /main-prefixed) → /display/x/y.webp, made by make_images.sh
+    eleventyConfig.addFilter("display", function (string) {
+        return String(string || "").replace(
+            /^(\/main)?\/img\/(.+)\.(png|jpe?g)$/i, "$1/display/$2.webp");
     });
 
     // Get the first `n` elements of a collection.

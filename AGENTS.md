@@ -9,10 +9,12 @@
 
 ## Build, Test, and Development Commands
 
-- `./serve.sh` — clean build, generate thumbnails, update MP3 metadata, then run Eleventy with a dev server.
+- `./serve.sh` — clean build, generate derived images, update MP3 metadata, then run Eleventy with a dev server.
+- `./serve-fast.sh` — dev server only, skipping image/metadata prep (full build is ~2s).
 - `npx @11ty/eleventy` — build the site once (no server).
-- `./make_thumbs.sh` — generate 100x100 thumbnails from `img/` into `thumbs/` (requires ImageMagick `magick`).
-- `python update_mp3_metadata.py` — fills `duration` and `length` in frontmatter from MP3s (requires `mutagen`).
+- `./make_images.sh` — from `img/`, generate 100x100 thumbnails into `thumbs/`, 1600px WebP display copies into `display/`, and 3000x3000 podcast artwork JPEGs into `episode_images/` (settings validated against Apple Podcasts and Overcast — don't change them); skips existing outputs (requires ImageMagick `magick`).
+- `uv run update_mp3_metadata.py` — fills `duration` and `length` in frontmatter from MP3s; deps (`mutagen`, `pyyaml`) are declared inline, so no venv is needed. Only writes files whose values changed.
+- `img/1min/` originals are not deployed; templates use the `display` filter (`/img/…png` → `/display/…webp`).
 - `./deploy.sh` — production build + rsync deploy (host-specific commands inside).
 
 ## Coding Style & Naming Conventions

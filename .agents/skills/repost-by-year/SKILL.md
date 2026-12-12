@@ -57,4 +57,4 @@ Example: preview only, with an explicit starting post number
 - Selection is deterministic: the source is fixed by the target's calendar day, not random.
 - Dates that already have a minute post are skipped, so re-running a partially completed range is safe.
 - `--end-date` defaults to today; `--start-number` defaults to the highest existing `postnumber` plus one.
-- Episode artwork is not copied — run `./make_episode_images.sh` afterwards to generate the missing JPGs from the copied PNGs.
+- Episode artwork is not copied — run `./make_images.sh` afterwards to generate the missing episode JPGs (plus thumbs and display WebPs) from the copied PNGs.

@@ -9,17 +9,26 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Build & Development Commands
 
 ```bash
-# Local dev server (cleans, generates thumbs, updates MP3 metadata, then serves with watch)
+# Local dev server (cleans, generates derived images, updates MP3 metadata, then serves with watch)
 ./serve.sh
+./serve-fast.sh               # Dev server only, no prep — full build is ~2s
 
 # Individual steps from serve.sh:
 rm -rf ./_site/
-./make_thumbs.sh              # ImageMagick (requires the `magick` binary): 100x100 thumbs from img/ → thumbs/
-python update_mp3_metadata.py # Reads MP3 duration/size, updates YAML frontmatter (requires mutagen)
+./make_images.sh              # ImageMagick (`magick`): img/ → thumbs/ (100x100) + display/ (1600px WebP)
+                              #   + episode_images/ (3000x3000 JPEG ≤740KB, podcast-validated); skips existing
+uv run update_mp3_metadata.py # MP3 duration/size → frontmatter; deps declared inline (no venv), writes only on change
 npx @11ty/eleventy --serve    # Build + dev server with hot reload
 
 # Production build + deploy
 ./deploy.sh                   # Build then rsync to benmca@listenfaster.com:listenfaster.com/main
+./deploy.sh --rclone          # Same, but the final Dropbox backup step uses rclone (Linux)
+
+# Backup of non-git source assets (assets/, img/ originals, snd/) — the only off-machine copy
+./backup-to-dropbox.sh        # rsync → ~/Dropbox/backups/lf-site (no deletes); also the last deploy.sh step
+./backup-from-dropbox.sh      # rsync back into the repo
+# Add --rclone to either for rclone instead of the local Dropbox folder (Linux);
+# remote defaults to dropbox:backups/lf-site, override with LF_RCLONE_REMOTE
 
 # Just build (no serve)
 npx @11ty/eleventy
@@ -68,7 +77,7 @@ Key collections:
 
 Custom shortcodes: `audioPlayer`, `player`, `abc` (ABC music notation via abcjs)
 
-Custom filters: `readableDate`, `htmlDateString`, `friendlyDate`, `thumb` (swaps `/img/` → `/thumbs/`), `head`, `itemsByTag`, `urlencode`, `openImagesInNewWindow`
+Custom filters: `readableDate`, `htmlDateString`, `friendlyDate`, `thumb` (swaps `/img/` → `/thumbs/`), `display` (`/img/…png|jpg` → `/display/…webp`), `head`, `itemsByTag`, `urlencode`, `openImagesInNewWindow`
 
 SCSS compilation is handled as an Eleventy template format (not a separate build step). Path prefix is `/main/`.
 
@@ -91,7 +100,7 @@ Styles are in `_includes/_styles/` (modular SCSS: layout, nav, typography, varia
 
 ### Static Assets (passthrough copy)
 
-`img/`, `thumbs/`, `episode_images/`, `snd/`, `assets/`, `js/` — all copied directly to output. Audio files (`snd/1min/`) are large (~2GB total) and excluded from git via .gitignore.
+`img/` (except `img/1min/` originals, which are not deployed), `display/`, `thumbs/`, `episode_images/`, `snd/`, `assets/`, `js/` — all copied directly to output. Templates reference 1min images through the `display` filter (`/img/1min/N.png` → `/display/1min/N.webp`). Audio files (`snd/1min/`) are large (~2GB total) and excluded from git via .gitignore.
 
 Generated output lives in `_site/` — never edit it by hand.
 
@@ -112,7 +121,7 @@ python tagmgr.py posts/1min/*.md --process  # Auto-adds implied tags (e.g., op-1
 
 - Tags encode instruments, software, and projects (e.g., `op-1`, `te`, `csound`, `olallan`, `notation`)
 - Tag relationships: `ep-133` or `op-1` implies `te`; `thuja` or `c4t` implies `csound`; `te` or `csound` implies `olallan`
-- Images follow `img/1min/{postnumber}.jpg`, thumbnails at `thumbs/1min/{postnumber}.jpg`, episode artwork at `episode_images/1min/{postnumber}.jpg`
+- Images follow `img/1min/{postnumber}.png`, display copies at `display/1min/{postnumber}.webp`, thumbnails at `thumbs/1min/{postnumber}.png`, episode artwork at `episode_images/1min/{postnumber}.jpg` (the `magick` settings in `make_images.sh` were tuned to pass Apple Podcasts and Overcast — don't change them)
 - Site deploys under path prefix `/main/` (not root) — relevant for any generated links or template paths
 - **Break posts** are tagged `2025.05.break` (or similar year/month pattern) and reuse audio from 365 posts earlier; `update_mp3_metadata.py` handles this offset lookup automatically
 - **Do not run `./deploy.sh` autonomously** — it rsyncs directly to production at `benmca@listenfaster.com:listenfaster.com/main`

@@ -12,7 +12,7 @@ case "$1" in
 esac
 
 rm -rf ./_site/
-./make_thumbs.sh
+./make_images.sh
 uv run update_mp3_metadata.py
 npx @11ty/eleventy
 rsync -avz --delete ./_site/ benmca@listenfaster.com:listenfaster.com/main
