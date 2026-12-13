@@ -195,6 +195,47 @@ window.addEventListener('DOMContentLoaded', function() {
           jsPlayer.prefetchImg.src = jsPlayer.tracks[nextIdx].imgurl;
         }
       };
+      // Space = play/pause, ←/→ = prev/next, s = shuffle, r = order,
+      // Enter = open current post in a new tab. Plain keys (no modifier) like
+      // most web players; modifier combos are left alone so browser
+      // shortcuts (e.g. Cmd+← for back) still work.
+      jsPlayer.keyPressed = function jsPlayerKeyPressed(event) {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) {
+          return;
+        }
+        var target = event.target || {},
+          tag = target.tagName ? target.tagName.toLowerCase() : '';
+        // Don't hijack typing. The seek bar (range input) keeps focus after
+        // a click, so it's the one input where shortcuts still apply.
+        if ((tag === 'input' && target.type !== 'range') || tag === 'textarea' ||
+            tag === 'select' || target.isContentEditable) {
+          return;
+        }
+        var key = (event.key || '').toLowerCase(); // caps lock still works
+        if (key === ' ' || key === 'spacebar') {
+          event.preventDefault(); // otherwise space scrolls the playlist
+          if (jsPlayer.playing) {
+            jsPlayer.pauseClicked();
+          } else {
+            jsPlayer.playClicked();
+          }
+        } else if (key === 'arrowright') {
+          jsPlayer.nextClicked(event);
+        } else if (key === 'arrowleft') {
+          jsPlayer.prevClicked(event);
+        } else if (key === 's') {
+          jsPlayer.toggleShuffle();
+        } else if (key === 'r') {
+          jsPlayer.toggleOrder();
+        } else if (key === 'enter') {
+          // A focused link/button already has its own Enter behaviour
+          if (tag === 'a' || tag === 'button' || !jsPlayer.posturl) {
+            return;
+          }
+          event.preventDefault();
+          vWin.open(jsPlayer.posturl, '_blank', 'noopener');
+        }
+      };
       // Show a track: keep playing if we were, otherwise just load it
       jsPlayer.showTrack = function jsPlayerShowTrack(idx) {
         if (jsPlayer.playing) {
@@ -629,6 +670,7 @@ window.addEventListener('DOMContentLoaded', function() {
               jsPlayer.seekBar.addEventListener('input', jsPlayer.updateSeek, true);
               jsPlayer.seekBar.addEventListener('change', jsPlayer.seekReleased, true);
             }
+            vDoc.addEventListener('keydown', jsPlayer.keyPressed);
             jsPlayer.wrap.className += ' enabled';
             jsPlayer.loadTrack(jsPlayer.idx);
           }
