@@ -132,6 +132,7 @@ window.addEventListener('DOMContentLoaded', function() {
                 'name': decodeURIComponent(tmp.textContent || tmp.innerText).replace(/^\s+|\s+$/g, ''),
                 'imgurl': tmp.dataset.imgurl,
                 'posturl': tmp.dataset.posturl,
+                'postnumber': tmp.dataset.postnumber,
                 'durationText': durationText,
                 'durationSeconds': jsPlayer.parseDuration(durationText)
               });
@@ -156,6 +157,10 @@ window.addEventListener('DOMContentLoaded', function() {
         }
         jsPlayer.titleText[vDoc.body.textContent ? 'textContent' : 'innerHTML'] = jsPlayer.tracks[idx].name;
         jsPlayer.artistText[vDoc.body.textContent ? 'textContent' : 'innerHTML'] = jsPlayer.tracks[idx].artist;
+        var postNumber = jsPlayer.wrap.querySelector('.post-number');
+        if (postNumber) {
+          postNumber.textContent = jsPlayer.tracks[idx].postnumber ? '#' + jsPlayer.tracks[idx].postnumber : '';
+        }
         jsPlayer.player.src = jsPlayer.tracks[idx].file;
         jsPlayer.playlistTitle = jsPlayer.tracks[idx].playlisttitle;
 
@@ -274,9 +279,15 @@ window.addEventListener('DOMContentLoaded', function() {
           return;
         }
         jsPlayer.durationTime[vDoc.body.textContent ? 'textContent' : 'innerHTML'] = jsPlayer.formatTime(duration);
-        jsPlayer.seekBar.value = 100 * current / duration;
+        if (!jsPlayer.seeking) {
+          jsPlayer.seekBar.value = 100 * current / duration;
+        }
       };
       jsPlayer.updateSeek = function jsPlayerUpdateSeek() {
+        // Mid-drag the bar shows where the user is pointing, not the audio position
+        if (jsPlayer.seeking) {
+          return;
+        }
         var duration = jsPlayer.getDurationValue();
         var current = jsPlayer.player.currentTime || 0;
         if (isFinite(current)) {
@@ -293,33 +304,57 @@ window.addEventListener('DOMContentLoaded', function() {
           jsPlayer.durationTime[vDoc.body.textContent ? 'textContent' : 'innerHTML'] = jsPlayer.tracks[jsPlayer.idx].durationText;
         }
       };
-      jsPlayer.seekHeld = function jsPlayerSeekHeld() {
-        jsPlayer.seekBar.parentNode.classList.add('sel');
-        clearInterval(jsPlayer.seekInterval);
-        jsPlayer.player.pause();
-      };
-      jsPlayer.seekToPoint = function jsPlayerSeekToPoint(event) {
+      // Seeking: tap anywhere on the bar, or press and drag. Pointer events
+      // cover mouse, touch and pen alike; the pointer is captured so the drag
+      // keeps tracking even when the finger/cursor leaves the bar. Audio keeps
+      // playing during the drag and jumps on release, like the native control.
+      jsPlayer.seeking = false;
+      jsPlayer.seekPreview = function jsPlayerSeekPreview(event) {
         var rect = jsPlayer.seekBar.getBoundingClientRect();
-        var clientX = event.clientX;
-        if (event.touches && event.touches.length > 0) {
-          clientX = event.touches[0].clientX;
-        }
-        var percent = (clientX - rect.left) / rect.width;
-        percent = Math.max(0, Math.min(1, percent));
+        var percent = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
         jsPlayer.seekBar.value = percent * 100;
-        jsPlayer.seekReleased();
+        var duration = jsPlayer.getDurationValue();
+        if (duration && isFinite(duration)) {
+          jsPlayer.currentTime[vDoc.body.textContent ? 'textContent' : 'innerHTML'] = jsPlayer.formatTime(percent * duration);
+        }
       };
-      jsPlayer.seekReleased = function jsPlayerSeekReleased() {
+      jsPlayer.seekCommit = function jsPlayerSeekCommit() {
         var duration = jsPlayer.getDurationValue();
         if (duration && isFinite(duration) && duration > 0) {
           jsPlayer.player.currentTime = jsPlayer.seekBar.value * duration / 100;
-          jsPlayer.seekBar.parentNode.classList.remove('sel');
-          if (jsPlayer.playing) {
-            jsPlayer.player.play();
-            jsPlayer.seekInterval = setInterval(jsPlayer.updateSeek, 500);
-          } else {
-            jsPlayer.updateSeek();
-          }
+        }
+        jsPlayer.updateSeek();
+      };
+      jsPlayer.seekStart = function jsPlayerSeekStart(event) {
+        if (event.button > 0) {
+          return; // left button / touch / pen only
+        }
+        event.preventDefault(); // we drive the bar; stop the native thumb fighting us
+        jsPlayer.seeking = true;
+        if (jsPlayer.seekBar.setPointerCapture) {
+          jsPlayer.seekBar.setPointerCapture(event.pointerId);
+        }
+        jsPlayer.seekBar.parentNode.classList.add('sel');
+        jsPlayer.seekPreview(event);
+      };
+      jsPlayer.seekMove = function jsPlayerSeekMove(event) {
+        if (jsPlayer.seeking) {
+          jsPlayer.seekPreview(event);
+        }
+      };
+      jsPlayer.seekEnd = function jsPlayerSeekEnd(event) {
+        if (!jsPlayer.seeking) {
+          return;
+        }
+        if (event.type !== 'pointercancel') {
+          jsPlayer.seekPreview(event);
+        }
+        jsPlayer.seeking = false;
+        jsPlayer.seekBar.parentNode.classList.remove('sel');
+        if (event.type === 'pointercancel') {
+          jsPlayer.updateSeek(); // abandoned: snap back to the audio position
+        } else {
+          jsPlayer.seekCommit();
         }
       };
       jsPlayer.prevClicked = function jsPlayerPrevClicked(event) {
@@ -661,14 +696,16 @@ window.addEventListener('DOMContentLoaded', function() {
               jsPlayer.updateShuffleButton();
             }
             if (jsPlayer.seekBar.tagName) {
-              jsPlayer.seekBar.addEventListener('mousedown', jsPlayer.seekHeld, true);
-              jsPlayer.seekBar.addEventListener('mouseup', jsPlayer.seekReleased, true);
-              jsPlayer.seekBar.addEventListener('click', jsPlayer.seekToPoint, true);
-              jsPlayer.seekBar.addEventListener('touchstart', jsPlayer.seekToPoint, {
-                passive: true
+              jsPlayer.seekBar.addEventListener('pointerdown', jsPlayer.seekStart);
+              jsPlayer.seekBar.addEventListener('pointermove', jsPlayer.seekMove);
+              jsPlayer.seekBar.addEventListener('pointerup', jsPlayer.seekEnd);
+              jsPlayer.seekBar.addEventListener('pointercancel', jsPlayer.seekEnd);
+              // Non-pointer changes (assistive tech adjusting the slider)
+              jsPlayer.seekBar.addEventListener('change', function() {
+                if (!jsPlayer.seeking) {
+                  jsPlayer.seekCommit();
+                }
               });
-              jsPlayer.seekBar.addEventListener('input', jsPlayer.updateSeek, true);
-              jsPlayer.seekBar.addEventListener('change', jsPlayer.seekReleased, true);
             }
             vDoc.addEventListener('keydown', jsPlayer.keyPressed);
             jsPlayer.wrap.className += ' enabled';

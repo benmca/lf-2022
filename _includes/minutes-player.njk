@@ -9,12 +9,15 @@
 <div id="thing" class="{{ playerExtraClass }}player-wrap cover-art dark" data-title="Minutes" data-artist="Ben Mc" style="background-image: url('');">
   <audio preload="metadata"></audio>
   <div class="player">
-    <p style="font-weight: bold;">
-      <a class="post-link" target="_blank" rel="noopener">Click here for the post</a>
-    </p>
-    <p class="title-text">
-      <a class="post-link title-link" target="_blank" rel="noopener"></a>
-    </p>
+    <div class="post-info">
+      <p class="post-number"></p>
+      <p class="title-text">
+        <a class="post-link title-link" target="_blank" rel="noopener"></a>
+      </p>
+      <p style="font-weight: bold;">
+        <a class="post-link" target="_blank" rel="noopener">Click here for the post</a>
+      </p>
+    </div>
     <p class="artist-text ellipsis"></p>
     <div class="controls">
       <div class="play-pause">
@@ -88,7 +91,7 @@
       {% for post in playerTracks | reverse %}
         {% if post.data.audio and '2025.05.break' not in post.data.tags %}
           <li>
-            <a href="{{ post.data.audio }}" data-artist="Ben McAllister" data-posturl="{{ post.url | url }}" data-imgurl="{{ post.data.bgImg | url | display }}" data-duration="{{ post.data.duration }}">{{ post.data.date | friendlyDate('dd LLLL yyyy') }}</a>
+            <a href="{{ post.data.audio }}" data-artist="Ben McAllister" data-posturl="{{ post.url | url }}" data-postnumber="{{ post.data.postnumber }}" data-imgurl="{{ post.data.bgImg | url | display }}" data-duration="{{ post.data.duration }}">{{ post.data.date | friendlyDate('dd LLLL yyyy') }}</a>
           </li>
         {% endif %}
       {% endfor %}

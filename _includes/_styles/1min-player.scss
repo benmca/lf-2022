@@ -230,6 +230,7 @@ input[type=range]::-ms-range-track {
   padding: 0;
   width: 100%;
   height: 100%;
+  touch-action: none; // horizontal drags seek instead of scrolling/cancelling
 }
 .player-wrap .current-time {
   float: left;
@@ -376,12 +377,17 @@ input[type=range]::-ms-range-track {
   padding: 0;
   height: 9em;
 }
-.player-wrap.cover-art.enabled.list-view .title-text {
+// Post number / title / "click here" stacked above the controls
+.player-wrap.cover-art.enabled.list-view .post-info {
   position: absolute;
   left: 0;
   bottom: 5.25em;
   padding: 0 6%;
   width: 100%;
+}
+.player-wrap .post-number {
+  font-size: 0.9em;
+  opacity: 0.85;
 }
 .player-wrap.cover-art.enabled.list-view .controls {
   position: absolute;
