@@ -85,12 +85,22 @@ module.exports = function (eleventyConfig) {
 
     // /main/js/x.js → /main/js/x.js?v=<content hash>. The server caches static
     // files for a year, so the URL must change whenever the file does.
-    eleventyConfig.addFilter("hashed", function (url) {
-        const file = url.replace(/^\/main\//, "");
+    // For generated files, name the sources to hash instead (files or
+    // directories), e.g. '/main/style/styles.css' | hashed('style', '_includes/_styles')
+    eleventyConfig.addFilter("hashed", function (url, ...sources) {
+        const files = [];
+        const collect = p => {
+            if (fs.statSync(p).isDirectory()) {
+                fs.readdirSync(p).sort().forEach(n => collect(path.join(p, n)));
+            } else {
+                files.push(p);
+            }
+        };
         try {
-            const hash = crypto.createHash("md5")
-                .update(fs.readFileSync(file)).digest("hex").slice(0, 8);
-            return `${url}?v=${hash}`;
+            (sources.length ? sources : [url.replace(/^\/main\//, "")]).forEach(collect);
+            const md5 = crypto.createHash("md5");
+            files.forEach(f => md5.update(f).update(fs.readFileSync(f)));
+            return `${url}?v=${md5.digest("hex").slice(0, 8)}`;
         } catch (e) {
             return url;
         }
