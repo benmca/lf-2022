@@ -1,6 +1,10 @@
 @use "variables";
 @use "mixins";
 
+// At this width and below, the recordings grid becomes a single list
+$list-below: 1024px;
+$list-width: 600px;
+
 .discography {
   @include mixins.square-grid;
   // Captions sit under the covers, so rows need room beyond the square
@@ -47,13 +51,24 @@
     color: var(--muted);
   }
 
-  // Seven covers across a phone are ~45px: too small for text, so captions
-  // move into the cover's tooltip (the link's title)
-  @media (max-width: variables.$narrow) {
-    row-gap: variables.$grid-gap;
+  // Phones and tablets: one release per row, Tufte style: cover in the main
+  // column (2/3), caption beside it like a margin note (1/3)
+  @media (max-width: $list-below) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2rem;
+    max-width: $list-width;
+
+    & figure.release {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
 
     & figure.release figcaption {
-      display: none;
+      margin-top: 0;
+      font-size: 1.1rem;
+      line-height: 1.3;
     }
   }
 }
