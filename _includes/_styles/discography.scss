@@ -41,6 +41,11 @@ $list-width: 600px;
     font-style: italic;
   }
 
+  // Roman, not italic, so the year reads as an aside to the title
+  & .release_year {
+    font-style: normal;
+  }
+
   & .release_artist,
   & .release_roles {
     display: block;
