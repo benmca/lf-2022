@@ -1,13 +1,9 @@
-$base-font: Helvetica;
-$black: #231D1B;
+// Tufte palette. Colors live in CSS custom properties (see reset.scss)
+// so the dark-mode switch from tufte.css carries through our own rules.
+$serif: et-book, Palatino, "Palatino Linotype", "Palatino LT STD", "Book Antiqua", Georgia, serif;
+$sans: "Gill Sans", "Gill Sans MT", Calibri, sans-serif;
 
-$font-size: 18px;
-$line-height: 1.5;
-$body-color: #3d3d3d;
-$body-weight: 500;
-
-
-$navajowhite: navajowhite;
-$honeydew: honeydew;
-$paleGoldenrod: #f5eaaa;
-
+// Tufte's main text column, as a share of the article width
+$column: 55%;
+// Tufte's mobile breakpoint
+$narrow: 760px;

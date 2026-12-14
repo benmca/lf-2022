@@ -11,79 +11,59 @@ eleventyComputed:
 
 {% set previousPost = collections.1min | getPreviousCollectionItem(page) %}
 {% set nextPost = collections.1min | getNextCollectionItem(page) %}
-<div class="post">
-    <div class="post_header">
-        {% if '2025.02.break' in tags %}
-            {% set bgImg = '/img/1min/2025.02.break.png' %}
-        {% elseif '2025.05.break' in tags %}
-            {% set lastyear = postnumber - 365 %}
-            {% set bgImg = '/img/1min/' + lastyear + '.png' %}
-        {% elseif '2026.05.break' in tags %}
-            {% set bgImg = '/img/1min/2026.05.break.png' %}
-        {% endif %}
-        <div class="background_image cover"
-            style="background-image: url('{{ bgImg | url | display }}');"></div>
-        <h1 class="post_title detail_title">{{ title }}</h1>
-    </div>
-    <div class="prev_next">
-        {% if previousPost %}
-            <a href="{{ previousPost.url | url }}">prev</a>
-        {% endif %}
-        {% if nextPost %}
-            <a href="{{ nextPost.url | url }}">next</a>
-        {% endif %}
-    </div>
-    <div class="prev_next">
-        <a class="prev_next" href="{{ '/main/1min/' }}">Calendar view</a>
-    </div>
-    <div class="post_content">
-        {% if '2025.02.break' in tags %}
-            <p>
-                <audio controls src="/main/snd/1min/2025.02.break.mp3" type="audio/mpeg"></audio>
-            </p>
-        {% elseif '2025.05.break' in tags %}
-            <p>
-                <audio controls src="{{ last_year_this_timeaudio }}" type="audio/mpeg"></audio>
-            </p>
-        {% elseif '2026.05.break' in tags %}
-            <p>
-                <audio controls src="/main/snd/1min/2026.05.break.mp3" type="audio/mpeg"></audio>
-            </p>
-        {% else %}
-            <p>
-                <audio controls src="{{ audio }}" type="audio/mpeg"></audio>
-            </p>
-        {% endif %}
-    </div>
-    <div class="post_content">
-        {% for t in tags %}
-            {% if t != "2025.05.break"%}
-                {% if t in collections.tagList %}
+{% if '2025.02.break' in tags %}
+    {% set bgImg = '/img/1min/2025.02.break.png' %}
+    {% set audioSrc = '/main/snd/1min/2025.02.break.mp3' %}
+{% elseif '2025.05.break' in tags %}
+    {% set lastyear = postnumber - 365 %}
+    {% set bgImg = '/img/1min/' + lastyear + '.png' %}
+    {% set audioSrc = last_year_this_timeaudio %}
+{% elseif '2026.05.break' in tags %}
+    {% set bgImg = '/img/1min/2026.05.break.png' %}
+    {% set audioSrc = '/main/snd/1min/2026.05.break.mp3' %}
+{% else %}
+    {% set audioSrc = audio %}
+{% endif %}
+
+<h1 class="post-title">{{ title }}</h1>
+<p class="subtitle">Minute <span class="numeral">{{ postnumber }}</span></p>
+<section class="column">
+    <p class="tags-anchor">
+        <span class="marginnote always tags">
+            {%- for t in tags %}
+                {%- if t != "2025.05.break" and t in collections.tagList %}
                     <a href='/main{{ "/tags/" + t | url }}/'>{{ t }}</a>
-                {% endif %}
-            {% endif %}
-        {% endfor %}
-    </div>
-    <div class="post_content">
-        {% if '2025.05.break' in tags %}
-            {% set lastyear = postnumber - 365 %}
-            <p><a href='/main/{{lastyear}}/'>Link to last year's post.</a></p>
+                {%- endif %}
+            {%- endfor %}
+        </span>
+    </p>
+    <figure class="post-figure">
+        <img src="{{ bgImg | url | display }}" alt="">
+    </figure>
+    <audio controls src="{{ audioSrc }}" type="audio/mpeg"></audio>
+    {% if '2025.05.break' in tags %}
+        <p><a href='/main/{{ lastyear }}/'>Last year’s post.</a></p>
+    {% endif %}
+
+    {{ content | safe }}
+
+    <nav class="prev-next">
+        {% if previousPost %}
+            <a class="prev" href="{{ previousPost.url | url }}">← prev</a>
         {% endif %}
-    </div>
-    <div class="post_content">
-        {{ content | safe }}
-    </div>
-    <div class="post_content">
-        <img src="{{ bgImg | url | display }}" loading="lazy"/>
-    </div>
+        <a href="{{ '/main/1min/' }}">calendar</a>
+        {% if nextPost %}
+            <a class="next" href="{{ nextPost.url | url }}">next →</a>
+        {% endif %}
+    </nav>
+
     <script>
         talkyardServerUrl = 'https://site-1gfho50lo1.talkyard.net';
     </script>
     <script async defer src="https://c1.ty-cdn.net/-/talkyard-comments.min.js"></script>
     <!-- You can specify a per page discussion id on the next line, if your URLs might change. -->
-    <div class="talkyard-comments" data-discussion-id="" style="margin-top: 45px;">
+    <div class="talkyard-comments" data-discussion-id="">
         <noscript>Please enable Javascript to view comments.</noscript>
-        <p style="margin-top: 25px; opacity: 0.9; font-size: 96%">Comments powered by
-            <a href="https://www.talkyard.io">Talkyard</a>.</p>
+        <p class="meta">Comments powered by <a href="https://www.talkyard.io">Talkyard</a>.</p>
     </div>
-</div>
+</section>

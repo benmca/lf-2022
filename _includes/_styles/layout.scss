@@ -1,325 +1,166 @@
 @use "variables";
+@use "mixins";
 
-.main{
-  margin: 0px 10px 10px 10px;
+// tufte.css gives article 5rem of top padding; the nav sits above it here
+article {
+  padding: 2rem 0 5rem;
 }
 
-
-/*
-
-@media (min-width:800px) {
-*/
-.container {
-  position: relative;
-  display: flex;
-  flex-flow: column nowrap;
-  justify-content: flex-start;
-  align-items: center;
-  width: 100%;
-  z-index: 50;
-  padding: 2pc;
-
-}
-/*
-}
-*/
-.container-calendar {
-  position: relative;
-  flex-flow: column nowrap;
-  justify-content: flex-start;
-
-  @media all and (min-width: 800px) {
-    width: 80%;
-    margin: auto;
-  }
-  width: 100%;
+h1.post-title {
+  margin-top: 1rem;
 }
 
 /* home page */
-#home-header{
+#home-header {
+  width: variables.$column;
 
-  max-width: 400px;
-  @media all and (min-width: 800px) {
-    max-width: 800px;
+  @media (max-width: variables.$narrow) {
+    width: 100%;
   }
 
-  & img {
+  img {
     max-width: 300px;
-    margin:auto;
-    @media all and (max-width: 800px) {
-    }
+    margin-top: 1rem;
   }
 
-
-
-  /*
-  @media (min-width: 800px) {
-    width: 40%;
+  // The name and role are ###### and #### in index.md
+  h6 {
+    font-size: 3.2rem;
+    font-weight: 400;
+    line-height: 1;
+    margin: 2rem 0 0.5rem;
   }
-  */
+
+  h4 {
+    font-size: 1.8rem;
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1;
+    margin: 0 0 2rem;
+  }
+
+  br {
+    display: none;
+  }
 }
-#home-body{
-  margin: inherit;
+
+#home-links {
+  font-size: 1.4rem;
+  line-height: 2rem;
 }
 
-#home-links{
-  text-align: center;
+/* posts */
+// Empty paragraph that only anchors the tags margin note
+.tags-anchor {
+  margin: 0;
 }
 
+.post-figure {
+  margin: 1.4rem 0;
+}
 
+.tags a {
+  @include mixins.label;
+  margin-right: 0.6em;
+}
 
-
-.post {
-  position: relative;
+.prev-next {
   display: flex;
-  flex-flow: column nowrap;
-  justify-content: flex-start;
-  align-items: center;
-  width: 100%;
-  // padding: 2pc;
-  overflow: visible;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 2.5rem 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  font-size: 1.3rem;
 
-  & iframe {
-    max-width: 700px;
-    width: 100%;
+  a {
+    @include mixins.label;
+  }
+
+  .next {
+    margin-left: auto;
   }
 }
 
-.prev_next {
-  text-align: center;
-  line-height: 1.414;
-  margin: 25px 20px 20px 20px;
-
-  & a {
-    border: 1px solid gray;
-    padding: 20px;
-  }
-  @media (min-width: 800px) {
-    font-size: 24px;
-  }
+.talkyard-comments {
+  margin-top: 3rem;
 }
 
-.post_header {
-  position: relative;
-  width: 100%;
-  .background_image {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    z-index: -1;
-    width: 100%;
-    height: 100%;
-    background-repeat: no-repeat;
-    background-position: center center;
-    background-blend-mode: lighten;
-    background-size: cover;
-    opacity: 75%;
-  }
-}
-
-.post_content {
-  & audio {
-  }
-  max-width: 400px;
-  @media all and (min-width: 800px) {
-    max-width: 800px;
-  }
-   
-}
-
-.post.post_detail .background_image {
-  filter: contrast(0.62) brightness(1.2) hue-rotate(330deg) grayscale(0.5);
-}
-
-.post .post_header {
-  position: relative;
-  width: 100%;
-  &.has-media {
-    padding: 2pc;
-  }
-  .detail_title {
-    margin: 0.33em 0 2pc;
-  }
-}
-
-.post_publish_date{
-  text-align: right;
-  line-height: 1.414;
-  margin: 10px;
-  @media (min-width: 800px) {
-    font-size: 24px;
-  }
-}
-
-.post.post_detail {
-  margin-bottom: 5pc;
-}
-
-.post.post_detail .post_header {
-  &:before {
-    content: "";
-    display: block;
-    position: absolute;
-    width: 100%;
-    height: 0;
-    box-shadow: 0 1000vh 0 1000vh rgba(darkkhaki, 0.62); // darkseagreen
-    z-index: -1;
-    bottom: -2pc;
-  }
-}
-
-.detail_label {
-  //position: absolute;
-  align-self: flex-start;
-  margin-top: 0;
-}
-
-.detail_title {
-  align-self: center;
-  color: black;
-  font-family: anton, sans-serif;
-  font-weight: 600;
-  text-transform: uppercase;
-  font-size: 4vw;
-  @media all and (min-width: 800px) {
-    font-size: 5vw;
-  }
-  text-align: center;
-  text-align-last: center;
-  line-height: 1;
-  margin-bottom: 2pc;
-}
-
-[class$="detail"]:not(.block-nav_detail) {
-  font-size: 15px;
-  line-height: 1.8;
-}
-
-
-.daylink {
-    font-family: variables.$base-font;
-    font-weight: 800;
-    font-size: 7vw;
-  @media all and (min-width: 800px) {
-    font-size: 6vw;
-  }
-}
-
-.calendar {
-  display: block;
-  flex: auto;
-  list-style-type: none;
-  padding: 0;
-  margin: 10px;
-  .header {
-    text-align: center;
-    font-size: 5vw;
-    div {
-      font-family: Helvetica;
-      font-weight: 800;
-      font-size: 8vw;
-      text-transform: uppercase;
-      text-align: center;
-    }
-
-    a {
-      font-size: 3vw;
-
-    }
-    p {
-      font-size: 3vw;
-
-    }
-  }
-
-}
-
-.month
-{
-  font-family: variables.$base-font;
-  font-weight: 800;
-  font-size: 8vw;
-  text-transform: uppercase;
-  text-align: center;
+/* sound journal calendar */
+.calendar-page .month {
+  font-style: italic;
+  font-weight: 400;
+  font-size: 2.2rem;
+  margin: 3rem 0 1rem;
 }
 
 .month-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  // Uniform week rows so a skipped week shows as an empty row rather than collapsing.
-  grid-auto-rows: minmax(2rem, auto);
-  gap: 1rem .5rem;
-  @media all and (min-width: 800px) {
-    gap: 1rem;
-  }
-  list-style-type: none;
+  // A skipped week shows as an empty row rather than collapsing
+  grid-auto-rows: 1fr;
+  gap: 0.4rem;
+  // keeps cells near the 100px thumbnail size so they stay sharp
+  max-width: 740px;
+  margin: 0;
   padding: 0;
-  margin: 10px 0;
+  list-style: none;
 }
 
-.day {
-  border: 1px solid gray;
-  text-align: center;
-  padding: .1rem .1rem;
-  margin: 0;
-  font-weight: 800;
-
-  a {
-    font-weight: 800;
-    box-shadow: none;
-  }
-
+// li.day so it outranks tufte.css's li:not(:first-child) margin
+li.day {
   position: relative;
-  @media all and (min-width: 800px) {
-  }
+  aspect-ratio: 1;
+  margin: 0;
+  overflow: hidden;
+  background: var(--rule);
 
   .background_image {
     position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 0;
-    width: 100%;
-    height: 100%;
+    inset: 0;
     background-repeat: no-repeat;
     background-position: center center;
     background-size: cover;
-    opacity: 75%;
   }
 
-  // Keep the date link painting above the (non-negative) background layer.
-  .daylink {
-    position: relative;
-    z-index: 1;
+  // The whole cell is the link; the date sits in its top-left corner
+  .daylink a {
+    position: absolute;
+    inset: 0;
+    padding: 0.15rem 0.35rem;
+    font-size: 1.1rem;
+    line-height: 1.2;
+    text-decoration: none;
+
+    @media (max-width: variables.$narrow) {
+      padding: 0.1rem;
+      font-size: 0.85rem;
+    }
+
+    span {
+      background: var(--wash);
+      padding: 0 0.2rem;
+    }
   }
 
+  .daylink a:hover {
+    outline: 2px solid var(--ink);
+    outline-offset: -2px;
+  }
 }
 
-
-.tagitems {
+/* list of posts for a tag */
+.tagitems ul {
   display: grid;
-  flex: auto;
-  grid-template-columns: 1;
-  ul {
-    list-style-type: none;
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-  gap: 1rem .5rem;
-  @media all and (min-width: 800px) {
-    gap: 1rem;
-  }
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 0.4rem;
+  max-width: 840px;
+  margin: 2rem 0;
   padding: 0;
-  margin: 10px;
-  width: 100%;
-  .header {
-    text-align: center;
-    grid-column-start: 1;
-    grid-column-end: 8;
-    font-size: 5vw;
+  list-style: none;
+
+  .day {
+    aspect-ratio: auto;
+    height: 100px;
   }
 }

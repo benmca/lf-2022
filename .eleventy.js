@@ -40,7 +40,8 @@ module.exports = function (eleventyConfig) {
             let result = sass.compileString(inputContent, {
                 loadPaths: [
                     parsed.dir || ".",
-                    this.config.dir.includes
+                    this.config.dir.includes,
+                    "node_modules"
                 ]
             });
             this.addDependencies(inputPath, result.loadedUrls);
@@ -62,6 +63,8 @@ module.exports = function (eleventyConfig) {
     eleventyConfig.addPassthroughCopy("snd");
     eleventyConfig.addPassthroughCopy("assets");
     eleventyConfig.addPassthroughCopy("js");
+    // ET Book webfonts, referenced by tufte.css relative to style/styles.css
+    eleventyConfig.addPassthroughCopy({ "node_modules/tufte-css/et-book": "style/et-book" });
 
     // Dev server serves passthrough files from source instead of copying ~4GB into _site
     eleventyConfig.setServerPassthroughCopyBehavior("passthrough");

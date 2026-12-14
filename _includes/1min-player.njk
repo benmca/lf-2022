@@ -1,21 +1,23 @@
 ---
 layout: base.njk
 ---
-<div class="player">
+<div class="player-page">
+  <h1 class="post-title">Minutes</h1>
+  <p class="subtitle">Every day’s sound, in sequence.</p>
 
-{% set playlistTitle = "Daily Minutes" %}
-{% set playerTracks = collections.minutes %}
-{% set playerExtraClass = "" %}
-{% include "minutes-player.njk" %}
+  {% set playlistTitle = "Daily Minutes" %}
+  {% set playerTracks = collections.minutes %}
+  {% set playerExtraClass = "" %}
+  {% include "minutes-player.njk" %}
 
-<br/><br/>
-<div class="header" >Player by tag:</div>
-<div class="post_content">
-  {% for t in collections.tagList %}
-      {% if t not in ["2025.05.break", "break"] %}
-        <br/><br/><a href='/main{{ "/tags/" + t | url }}/'>{{ t }}</a>
-      {% endif %}
-  {% endfor %}
-</div>
-
+  <section class="column">
+    <h2>By tag</h2>
+    <p class="tags">
+      {%- for t in collections.tagList %}
+        {%- if t not in ["2025.05.break", "break"] %}
+          <a href='/main{{ "/tags/" + t | url }}/'>{{ t }}</a>
+        {%- endif %}
+      {%- endfor %}
+    </p>
+  </section>
 </div>

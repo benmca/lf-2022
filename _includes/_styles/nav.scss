@@ -1,344 +1,68 @@
-$toggle: 15vmin;
+@use "variables";
+@use "mixins";
 
-#guitar-menu
-{
-    display: none;
+.site-header {
+  // tufte.css's .fullwidth measure, so the rule doesn't run off the page
+  max-width: 90%;
+  padding-top: 2rem;
 
-    &:target {
-        display: flex;
-    }
+  @media (max-width: variables.$narrow) {
+    max-width: none;
+  }
+  border-bottom: 1px solid var(--rule);
 }
 
-#blog-menu
-{
-    display: none;
-
-    &:target {
-        display: flex;
-    }
+.nav-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  padding-bottom: 0.75rem;
 }
 
-#listen-menu
-{
-    display: none;
-
-    &:target {
-        display: flex;
-    }
-}
-.nav
-{
-    border-bottom: black solid 1px;
+a.nav-option:link,
+a.nav-option:visited {
+  @include mixins.label;
+  font-size: 1.3rem;
+  line-height: 1.6;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-.nav-container
-{
-    display: flex;
-    flex-direction: row;
-    //align-items: center;
-    justify-content: space-evenly;
-/*
-    @media (min-width: 1600px){
-        width: 75%;
-    }
-*/
-}
-.nav-option {
-    $fontSize: 4vmin;
-    // The whole nav is about $navFit font-sizes wide (text + padding). Capping the
-    // font at the page width / $navFit keeps it on one line on narrow screens.
-    // Re-measure and bump this when nav items are added.
-    $navFit: 27;
-    position: relative;
-    height: 100%;
-    padding: 0.5em 0.25em 0.25em 0.25em;
-    margin: 0;
-    font-size: min(#{$fontSize}, calc((100vw - 20px) / #{$navFit}));
-    white-space: nowrap;
-    font-weight: 400;
-
-
-    transition: transform 0.33s ease-in-out,
-    background 0.48s ease-in-out;
-    transform-origin: right #{calc($toggle / 2)};
-    &:hover {
-        background: #{darken(white, 16%)};
-    }
-    &:after {
-        content: "";
-        opacity: 0;
-        display: block;
-        position: absolute;
-        left: calc((#{$toggle} - #{$fontSize}) / 2);
-        bottom: calc(((100% - #{$fontSize}) / 2) - 1mm);
-        width: calc(100% - (#{$toggle} - #{$fontSize}));
-        height: 100%;
-        border-bottom: 1mm solid currentColor;
-    }
+a.nav-option:hover {
+  text-decoration: underline;
 }
 
-.back-btn {
-    z-index: 501;
-}
-
-
+// Blog post list: a full-page panel shown when its #id is the URL fragment
 .menu {
-    position: absolute;
-    top: 0;
-    left: 0;
-    display: none;
-    background: rgba(255, 255, 255, 0.93);
-    overflow-y: scroll;
-    width: 100vw;
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  overflow-y: auto;
+  padding: 2rem 12.5% 4rem;
+  background: var(--paper);
 
-    &:target {
-        display: flex;
-        flex-direction: column;
-    }
+  &:target {
+    display: block;
+  }
+
+  @media (max-width: variables.$narrow) {
+    padding: 2rem 8%;
+  }
+}
+
+.menu .back-btn {
+  display: inline-block;
+  margin-bottom: 1.5rem;
 }
 
 .menu-item {
-    display: flex;
-    justify-content: flex-start;
-    align-items: flex-start;
-    z-index: 501;
-    cursor: pointer;
-    position: relative;
-    & .title {
-        font-size: 5mm;
-        //text-align: left;
-        order: 2;
-        flex: 1 1 8ch;
-        align-self: center;
-    }
-    & a {
-        padding: 1pc;
-    }
-    @media (min-width: 600px) {
-        flex-flow: row nowrap;
-    }
-    &:hover {
-        background: #{darken(white, 16%)};
-    }
+  width: variables.$column;
+  margin: 0.4rem 0;
+  font-size: 1.4rem;
+  line-height: 1.4;
+
+  @media (max-width: variables.$narrow) {
+    width: 100%;
+  }
 }
-
-.block-nav_detail_item {
-    flex-flow: row nowrap;
-}
-
-
-.scrim {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: rgba(white, .9);
-    //opacity: 10%;
-    z-index: 500;
-}
-
-
-
-
-.block-nav_options {
-    z-index: 1;
-    position: absolute;
-    display: inherit;
-    flex-flow: row nowrap;
-    justify-content: flex-end;
-    align-items: baseline;
-    width: calc((var(--vh, 1vh) * 100) - #{$toggle});
-    min-width: fit-content;
-    height: $toggle;
-    top: 0;
-    left: 0;
-    transform: rotate(90deg) translate(calc(var(--vh, 1vh) * 100), 0);
-    transform-origin: #{ calc($toggle / 2) } #{ calc($toggle / 2) };
-    transition: transform 0.33s ease-in-out,
-    background 0.24s ease-in;
-    background: rgba(darken(gainsboro, 16%), 0);
-    background-clip: content-box;
-    color: rgba(black, 0);
-    &.disabled * {
-        pointer-events: none;
-        user-select: none;
-    }
-    &.toggled * {
-        pointer-events: auto;
-        user-select: auto;
-    }
-    &.toggled {
-        background: rgba(gainsboro, 0.8);
-        //background: rgba(darken(darkkhaki, 16%), 0.62);
-        background-clip: content-box;
-        color: rgba(black, 1);
-        transform: rotate(90deg) translate(0, 0);
-    }
-    &.overflowing {
-        flex-flow: column nowrap;
-        justify-content: flex-end;
-        width: $toggle;
-        //height: calc(100vh - #{$toggle});
-        height: calc((var(--vh, 1vh) * 100) - #{$toggle});
-        transform: translateY(100%);
-        &.toggled {
-            transform: translateY(0);
-        }
-        .block-nav_option {
-            flex: 1 1 auto;
-            display: grid;
-            justify-content: center;
-            align-content: center;
-            height: auto;
-            padding: 0.5em;
-            transform: none;
-        }
-        .block-nav_option:after {
-            display: block;
-            position: absolute;
-            left: calc(4vmin / 2);
-            bottom: calc(((100% - 4vmin) / 2) - 2mm);
-            width: calc(100% - 4vmin);
-            height: 1mm;
-        }
-        & ~ .block-nav_detail {
-            width: calc((200vw / 3) - #{$toggle});
-        }
-    }
-}
-.block-nav_option {
-    $fontSize: 4vmin;
-    flex: 0 0 auto;
-    position: relative;
-    height: 100%;
-    padding: calc((#{$toggle} - #{$fontSize}) / 2);
-    margin: 0;
-    font-size: #{$fontSize};
-    font-weight: 400;
-    transition: transform 0.33s ease-in-out,
-    background 0.48s ease-in-out;
-    transform-origin: right #{calc($toggle / 2)};
-    &:hover {
-        background: #{darken(white, 16%)};
-    }
-    &:after {
-        content: "";
-        opacity: 0;
-        display: block;
-        position: absolute;
-        left: calc((#{$toggle} - #{$fontSize}) / 2);
-        bottom: calc(((100% - #{$fontSize}) / 2) - 1mm);
-        width: calc(100% - (#{$toggle} - #{$fontSize}));
-        height: 100%;
-        border-bottom: 1mm solid currentColor;
-        transform-origin: top right;
-        transform: rotate(-90deg) translate(100%, -100%);
-        transition: opacity 0.33s ease-in-out,
-        transform 0.27s ease-out;
-    }
-    &.toggled {
-        transform: translate(-50%, calc(-50% - 1mm)) rotate(-90deg);
-        background: rgba(darken(white, 16%), 0.8);
-    }
-    &.toggled:hover {
-        background: #{darken(white, 16%)};
-    }
-    &.toggled:after {
-        opacity: 1;
-        transform: rotate(0deg) translate(0%, 0%);
-    }
-}
-
-
-
-
-
-
-.block-nav_detail {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: calc(100vmin - #{$toggle} - 72px);
-    max-width: calc(100vw - #{$toggle} - 72px);
-    //height: inherit;
-    padding: 0;
-    background: rgba(white, 0.93);
-    overflow-y: scroll;
-    transform: translate(-100%, 0);
-    &.nav-detail-enter-active,
-    &.nav-detail-leave-active {
-        transform: translate(-100%, 0);
-        transition: transform 0.33s ease-in-out,
-        background 0.33s ease-in-out;
-    }
-    &.nav-detail-enter,
-    &.nav-detail-leave-to {
-        transform: translate(0, 0);
-        background: white;
-    }
-    display: inherit;
-}
-
-.block-nav_detail_date{
-    margin: 10px;
-}
-
-.block-nav_detail_item {
-    position: relative;
-    display: flex;
-    flex-flow: column nowrap;
-    justify-content: flex-start;
-    align-items: flex-start;
-    padding: 1pc;
-    transition: background 0.33s ease-in-out,
-    box-shadow 0.24s ease-in;
-    //box-shadow: 0 calc(4vmin + 1mm) 0 -4vmin blue;
-    &:hover {
-        background: mix(navajowhite, white, 50%);
-        box-shadow: 0 1mm 0 0 blue;
-    }
-    .title,
-    .description {
-        flex: 0 0 auto;
-    }
-    .title {
-        order: 1;
-        //font-family: anton, sans-serif;
-        //font-size: 8vmin;
-        font-family: gill-sans-nova, sans-serif;
-        font-size: 4mm;
- 	@media all and (min-width: 800px) {
-    		font-size: 5mm;
-  	}
-        text-align: left;
-    }
-    .description {
-        order: 2;
-        margin-right: 1ex;
-        text-align: left;
-    }
-    .author,
-    .date {
-        display: block;
-        font-size: 5mm;
-        margin-top: 0.5em;
-    }
-    @media all and (min-width: 600px) {
-        flex-flow: row nowrap;
-        .title,
-        .description {
-            align-self: center;
-        }
-        .title {
-            order: 2;
-            flex: 1 1 8ch;
-        }
-        .description {
-            order: 1;
-            flex: 1 1 4ch;
-            text-align: right;
-        }
-    }
-}
-

@@ -1,21 +1,38 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizelegibility;
+@use "variables";
+
+:root {
+  --paper: #fffff8;
+  --ink: #111;
+  --muted: #666;
+  --rule: #ccc;
+  --wash: rgba(255, 255, 248, 0.85);
 }
 
-html {
-    font-family: $base-font;
-    font-size: $font-size;
-    font-weight: $body-weight;
-    line-height: $line-height;
-    color: $body-color;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #151515;
+    --ink: #ddd;
+    --muted: #999;
+    --rule: #444;
+    --wash: rgba(21, 21, 21, 0.85);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+// tufte.css sizes body as width 87.5% + padding-left 12.5%, which assumes
+// content-box sizing
+body {
+  box-sizing: content-box;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 img {
-    max-width: 100%;
-    display: block;
+  display: block;
 }

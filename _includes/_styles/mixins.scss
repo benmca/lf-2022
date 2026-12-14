@@ -11,3 +11,10 @@
   -webkit-hyphenate-after: 3;
   hyphenate-lines: 3;
 }
+
+// Small-caps label style used for nav, tags and other metadata
+@mixin label {
+  font-variant: small-caps;
+  text-transform: lowercase;
+  letter-spacing: 0.06em;
+}

@@ -9,37 +9,27 @@ layout: base.njk
 
 {% set tagposts = collections[ tag ] %}
 
-
-<div class="player">
-  <div class="header" >
-    <p>{{ tagposts | length }} posts tagged {{ tag }}.</p>
-  </div>
-    <div class="prev_next">
-        <a class="prev_next" href="{{ '/main/1min/' }}">Calendar view</a>
-    </div>
+<div class="player-page">
+  <h1 class="post-title">{{ tag }}</h1>
+  <p class="subtitle"><span class="numeral">{{ tagposts | length }}</span> minutes tagged
+    {{ tag }} · <a href="{{ '/main/1min/' }}">calendar</a></p>
 
   {% set playlistTitle = "Tagged " + tag %}
   {% set playerTracks = tagposts %}
   {% set playerExtraClass = "tagpage " %}
   {% include "minutes-player.njk" %}
+</div>
 
-  </div>
-
-
-
-{# <div class="container-calendar" > #}
 <div class="tagitems">
   <ul>
   {% for post in tagposts | reverse %}
     <li class="day">
-        <div class="background_image cover" style="background-image:url('{{ post.data.bgImg | url | thumb }}')"></div>
-        <div class="daylink">
-          <a href="{{ post.url | url }}">
-            {{ post.data.date | friendlyDate('M-dd-yyyy') }}
-          </a>
-        </div>
+      <div class="background_image"
+        style="background-image:url('{{ post.data.bgImg | url | thumb }}')"></div>
+      <div class="daylink">
+        <a href="{{ post.url | url }}"><span>{{ post.data.date | friendlyDate('M-dd-yy') }}</span></a>
+      </div>
     </li>
   {% endfor %}
   </ul>
 </div>
-{# </div>   #}

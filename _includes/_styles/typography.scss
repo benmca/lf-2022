@@ -1,79 +1,80 @@
 @use "variables";
 @use "mixins";
 
-
-h1 {
-    font-family: variables.$base-font;
-    font-weight: 500;
-}
-h2 {
-    font-weight: 800;
-    font-size: 18px
-}
-h3 {}
-h4 { text-align: center;}
-h5 {
-    font-family: variables.$base-font, sans-serif;
-    text-transform: uppercase;
-    letter-spacing: 0.2em;
-    font-weight: 800;
-    color: black;
-    font-size: 18px;
-}
-h6 {
-    font-family: variables.$base-font;
-    color: variables.$black;
-    font-weight: 600;
-    text-transform: uppercase;
-    text-align: center;
-    line-height: 1;
-    @media all and  (max-width:800px) {
-        font-size: 36px;
-    }
-    @media all and (min-width: 801px)  and (max-width:1140px){
-        font-size: 44px;
-    }
-    @media all and (min-width: 1141px){
-        font-size: 44px;
-    }
+.smallcaps {
+  @include mixins.label;
 }
 
-ul, ol {
-    margin-left: 1rem;
-}
+// Tufte's main text column. Margin notes float into the space to its right.
+.column {
+  width: variables.$column;
 
-p, li {
-    margin: 1rem 0;
-    font-weight: 100;
-    font-size: 14px;
-}
+  @media (max-width: variables.$narrow) {
+    width: 100%;
+  }
 
-a:not(.action-button), a:not(.nav-option), a:not(.title){
-    //position: relative;
-    color: black;
-    font-weight: 400;
-    text-decoration: none;
-    -webkit-box-shadow: 0 0.25mm blue;
-    box-shadow: 0 0.25mm blue;
-    padding-bottom: 0.25mm;
-    -webkit-transition: color 0.36s ease-in-out;
-    transition: color 0.36s ease-in-out;
-}
+  // tufte.css sets these widths on section > p etc; inside .column the
+  // column itself already sets the measure
+  > p,
+  > ul,
+  > ol,
+  > dl,
+  > table,
+  > footer,
+  > hr,
+  > blockquote,
+  > pre > code {
+    width: auto;
+  }
 
-h2.block-nav_option {
-    line-height: .75;
-}
+  > figure {
+    max-width: 100%;
+  }
 
-.action-button {
-    color: black;
-    font-weight: 400;
-    text-decoration: none;
-    
-}
+  // Markdown "# heading" inside a post reads as a section heading
+  h1 {
+    font-style: italic;
+    font-size: 2.2rem;
+    margin-top: 2.1rem;
+    margin-bottom: 1.4rem;
+  }
 
-.post_content pre {
-    max-width: inherit;
+  img {
+    max-width: 100%;
+  }
+
+  iframe {
+    max-width: 100%;
+  }
+
+  pre {
     white-space: pre-wrap;
     word-break: break-word;
-    font-size: 12px;
+    font-size: 0.9rem;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.5rem;
+  }
+}
+
+audio {
+  display: block;
+  width: 100%;
+}
+
+// Margin notes that should stay visible on narrow screens (tufte.css hides
+// them behind a toggle), dropping into the column instead of the margin
+.marginnote.always {
+  @media (max-width: variables.$narrow) {
+    display: block;
+    float: none;
+    width: 100%;
+    margin: 1rem 0;
+  }
+}
+
+.meta {
+  color: var(--muted);
 }

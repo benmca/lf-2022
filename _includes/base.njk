@@ -5,7 +5,7 @@
     <title>{{ title }}</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link href="{{ '/main/style/styles.css' | hashed('style', '_includes/_styles') }}" rel="stylesheet">
+    <link href="{{ '/main/style/styles.css' | hashed('style', '_includes/_styles', 'node_modules/tufte-css/tufte.css') }}" rel="stylesheet">
     <link rel = "icon" href ="https://listenfaster.com/favicon.png" type = "image/ping">
     <script type="text/javascript" src="{{ '/main/js/player.js' | hashed }}"></script>
     <meta property="og:title" content="{{ title }}" />
@@ -43,15 +43,12 @@
 
 
 <body>
-<div class="main">
-    <div class="nav">
+    <header class="site-header">
         {% include "nav.njk" %}
-    </div>
-    <div class="container">
+    </header>
+    <article>
         {{ content | safe }}
-    </div>
-    
-</div>
+    </article>
 </body>
 
 </html>

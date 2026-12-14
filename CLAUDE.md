@@ -91,7 +91,7 @@ _includes/base.njk          → HTML shell (head, meta, styles)
   _includes/calendar.njk    → Month calendar grid view
 ```
 
-Styles are in `_includes/_styles/` (modular SCSS: layout, nav, typography, variables, mixins, 1min-player).
+Styles are in `_includes/_styles/` (modular SCSS: layout, nav, typography, variables, mixins, 1min-player), layered over [tufte-css](https://github.com/edwardtufte/tufte-css) (npm `tufte-css`, compiled into `style/styles.css`; its ET Book fonts are passthrough-copied to `style/et-book/`). Prose goes in a `.column` (Tufte's 55% measure) so `.marginnote`s can sit in the right margin; colors come from CSS custom properties in `reset.scss`, which follow tufte.css's dark mode.
 
 ### Feeds
 
