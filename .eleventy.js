@@ -34,6 +34,13 @@ module.exports = function (eleventyConfig) {
     eleventyConfig.addExtension("scss", {
         outputFileExtension: "css", // optional, default: "html"
 
+        // Eleventy caches compiles by the entry file's content, so a watch
+        // rebuild that changed a partial alongside a template could serve stale
+        // CSS. There is one small entry file; recompiling it each build is cheap.
+        compileOptions: {
+            cache: false
+        },
+
         // `compile` is called once per .scss file in the input directory
         compile: async function (inputContent, inputPath) {
             let parsed = path.parse(inputPath);
