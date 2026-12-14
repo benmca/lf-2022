@@ -153,8 +153,51 @@ li.day {
   }
 }
 
-/* list of posts for a tag */
-.tagitems ul {
-  @include mixins.square-grid;
-  margin: 2rem 0;
+/* list of minutes on a tag page: thumbnail, then title, number and excerpt */
+.minute-list {
+  max-width: 680px; // the player's width, so the two line up
+  margin: 2.5rem 0 0;
+  padding: 0;
+  list-style: none;
+
+  // > li outranks tufte.css's li:not(:first-child) margin
+  > li {
+    display: grid;
+    grid-template-columns: 100px minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+    margin: 0 0 1.5rem;
+  }
+
+  // Thumbnails are mostly 100x75; crop the odd portrait one to the same box
+  // so rows line up, and show them at their own size so they stay sharp
+  .minute-thumb img {
+    width: 100px;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  .minute-title {
+    font-size: 1.3rem;
+  }
+
+  .minute-number {
+    @include mixins.label;
+    margin-left: 0.5rem;
+    color: var(--muted);
+    white-space: nowrap;
+
+    // On phones it gets its own line under the title, flush left
+    @media (max-width: variables.$narrow) {
+      display: block;
+      margin-left: 0;
+    }
+  }
+
+  p.minute-excerpt {
+    margin: 0.2rem 0 0;
+    font-size: 1.1rem;
+    line-height: 1.4;
+  }
 }

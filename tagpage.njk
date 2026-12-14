@@ -20,16 +20,17 @@ layout: base.njk
   {% include "minutes-player.njk" %}
 </div>
 
-<div class="tagitems">
-  <ul>
+<ol class="minute-list">
   {% for post in tagposts | reverse %}
-    <li class="day">
-      <div class="background_image"
-        style="background-image:url('{{ post.data.bgImg | url | thumb }}')"></div>
-      <div class="daylink">
-        <a href="{{ post.url | url }}"><span>{{ post.data.date | friendlyDate('M-dd-yy') }}</span></a>
+    <li>
+      <a class="minute-thumb" href="{{ post.url | url }}" tabindex="-1">
+        <img src="{{ post.data.bgImg | url | thumb }}" alt="" width="100" height="75" loading="lazy">
+      </a>
+      <div class="minute-text">
+        <a class="minute-title" href="{{ post.url | url }}">{{ post.data.title }}</a>
+        <span class="minute-number">Minute <span class="numeral">{{ post.data.postnumber }}</span></span>
+        <p class="minute-excerpt">{{ post.templateContent | striptags | truncate(140) }}</p>
       </div>
     </li>
   {% endfor %}
-  </ul>
-</div>
+</ol>
