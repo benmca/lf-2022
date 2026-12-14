@@ -203,6 +203,9 @@ module.exports = function (eleventyConfig) {
     });
 
     // Return the smallest number argument
+    // Keep only minutes (posts tagged 1min), e.g. for tag pages
+    eleventyConfig.addFilter("minutesOnly", array =>
+        (array || []).filter(x => (x.data.tags || []).includes('1min')));
     eleventyConfig.addFilter("itemsByTag", (array, tag) => {
         if (tag && array && array.data && array.data.tags) {
             console.log(tag + ":" + array.data.tags);
@@ -256,10 +259,12 @@ module.exports = function (eleventyConfig) {
     eleventyConfig.setLibrary("md", markdownLibrary);
 
     // Tags
+    // Tags that get a tag page. Tag pages are minute players, so only
+    // minutes' tags count; blog-only tags get no page
     eleventyConfig.addCollection('tagList', collection => {
         const tagsSet = new Set();
         collection.getAll().forEach(item => {
-            if (!item.data.tags) return;
+            if (!item.data.tags || !item.data.tags.includes('1min')) return;
             item.data.tags.filter(tag => !['posts', 'all', '1min', 'listen', 'blog', '2025.02.break', '2026.05.break', 'repost'].includes(tag)).forEach(tag => tagsSet.add(tag));
         });
         return Array.from(tagsSet).sort();

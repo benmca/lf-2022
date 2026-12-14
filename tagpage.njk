@@ -7,7 +7,8 @@ permalink: /tags/{{ tag }}/
 layout: base.njk
 ---
 
-{% set tagposts = collections[ tag ] %}
+{# Tag pages are minute players: blog posts with the same tag are left out #}
+{% set tagposts = collections[ tag ] | minutesOnly %}
 
 <div class="player-page">
   <h1 class="post-title">{{ tag }}</h1>
