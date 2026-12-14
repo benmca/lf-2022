@@ -7,3 +7,9 @@ $sans: "Gill Sans", "Gill Sans MT", Calibri, sans-serif;
 $column: 55%;
 // Tufte's mobile breakpoint
 $narrow: 760px;
+
+// Square image grid shared by the calendar, tag pages and recordings.
+// Seven columns because the calendar needs a week per row.
+$grid-columns: 7;
+$grid-gap: 0.4rem;
+$grid-width: 740px;

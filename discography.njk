@@ -10,7 +10,9 @@ eleventyExcludeFromCollections: true
 <div class="discography">
   {% for release in discography | sort(true, false, "year") %}
     <figure class="release">
-      <a href="{{ release.url }}" target="_blank">
+      <a href="{{ release.url }}" target="_blank"
+        title="{{ release.title }} · {{ release.artist }}">
+
         <img src="{{ ('/img/discography/' + release.image) | url }}"
           alt="{{ release.title }} by {{ release.artist }}"
           width="1024" height="1024" loading="lazy">

@@ -114,16 +114,9 @@ p.comments-credit {
 }
 
 .month-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  @include mixins.square-grid;
   // A skipped week shows as an empty row rather than collapsing
   grid-auto-rows: 1fr;
-  gap: 0.4rem;
-  // keeps cells near the 100px thumbnail size so they stay sharp
-  max-width: 740px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 // li.day so it outranks tufte.css's li:not(:first-child) margin
@@ -170,16 +163,6 @@ li.day {
 
 /* list of posts for a tag */
 .tagitems ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-  gap: 0.4rem;
-  max-width: 840px;
+  @include mixins.square-grid;
   margin: 2rem 0;
-  padding: 0;
-  list-style: none;
-
-  .day {
-    aspect-ratio: auto;
-    height: 100px;
-  }
 }

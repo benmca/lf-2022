@@ -1,10 +1,11 @@
+@use "variables";
 @use "mixins";
 
 .discography {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 2rem 1.5rem;
-  width: 90%;
+  @include mixins.square-grid;
+  // Captions sit under the covers, so rows need room beyond the square
+  row-gap: 1.2rem;
+  align-items: start;
 
   // figure.release outranks tufte.css's figure / figcaption rules, which
   // assume a single figure in the text column with a caption in the margin
@@ -25,9 +26,10 @@
   & figure.release figcaption {
     float: none;
     max-width: none;
-    margin-top: 0.5rem;
-    font-size: 1.1rem;
-    line-height: 1.3;
+    margin-top: 0.3rem;
+    font-size: 0.9rem;
+    line-height: 1.2;
+    overflow-wrap: break-word;
   }
 
   & .release_title {
@@ -45,8 +47,13 @@
     color: var(--muted);
   }
 
-  @media (max-width: 760px) {
-    grid-template-columns: repeat(2, 1fr);
-    width: 100%;
+  // Seven covers across a phone are ~45px: too small for text, so captions
+  // move into the cover's tooltip (the link's title)
+  @media (max-width: variables.$narrow) {
+    row-gap: variables.$grid-gap;
+
+    & figure.release figcaption {
+      display: none;
+    }
   }
 }
