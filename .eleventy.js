@@ -87,6 +87,10 @@ module.exports = function (eleventyConfig) {
     eleventyConfig.ignores.add("AGENTS.md");
     eleventyConfig.ignores.add("CLAUDE.md");
     eleventyConfig.ignores.add(".agents/");
+    eleventyConfig.ignores.add(".claude/");
+    // Repo docs, not pages (WRITING.md's shortcode examples would also run)
+    eleventyConfig.ignores.add("README.md");
+    eleventyConfig.ignores.add("WRITING.md");
 
 
     // Creates the extension for use

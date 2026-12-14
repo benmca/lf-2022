@@ -26,4 +26,5 @@ layout: base.njk
 </section>
 {% endif %}
 {{ content | tufteSections(true) | safe }}
-{% include "comments.njk" %}
+{# comments: false in front matter leaves them off (e.g. the style guide) #}
+{% if comments !== false %}{% include "comments.njk" %}{% endif %}
