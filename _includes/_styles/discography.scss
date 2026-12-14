@@ -1,22 +1,25 @@
 @use "variables";
 @use "mixins";
 
-// At this width and below, the recordings grid becomes a single list
-$list-below: 1024px;
 $list-width: 600px;
 
+// One release per row, Tufte style: cover on the left (2/3), caption beside
+// it like a margin note (1/3)
 .discography {
-  @include mixins.square-grid;
-  // Captions sit under the covers, so rows need room beyond the square
-  row-gap: 1.2rem;
-  align-items: start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 2rem;
+  max-width: $list-width;
 
   // figure.release outranks tufte.css's figure / figcaption rules, which
   // assume a single figure in the text column with a caption in the margin
   & figure.release {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
     max-width: none;
     margin: 0;
-    min-width: 0;
   }
 
   & img {
@@ -30,9 +33,9 @@ $list-width: 600px;
   & figure.release figcaption {
     float: none;
     max-width: none;
-    margin-top: 0.3rem;
-    font-size: 0.9rem;
-    line-height: 1.2;
+    margin: 0;
+    font-size: 1.1rem;
+    line-height: 1.3;
     overflow-wrap: break-word;
   }
 
@@ -54,26 +57,5 @@ $list-width: 600px;
   & .release_roles {
     @include mixins.label;
     color: var(--muted);
-  }
-
-  // Phones and tablets: one release per row, Tufte style: cover in the main
-  // column (2/3), caption beside it like a margin note (1/3)
-  @media (max-width: $list-below) {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 2rem;
-    max-width: $list-width;
-
-    & figure.release {
-      display: grid;
-      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-      gap: 1rem;
-      align-items: start;
-    }
-
-    & figure.release figcaption {
-      margin-top: 0;
-      font-size: 1.1rem;
-      line-height: 1.3;
-    }
   }
 }
