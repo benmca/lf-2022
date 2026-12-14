@@ -22,7 +22,9 @@ layout: base.njk
 
 <ol class="minute-list">
   {% for post in tagposts | reverse %}
-    <li>
+    {# data-posturl ties the row to its player track, so the player can
+       reorder the list and mark what's playing #}
+    <li data-posturl="{{ post.url | url }}">
       <a class="minute-thumb" href="{{ post.url | url }}" tabindex="-1">
         <img src="{{ post.data.bgImg | url | thumb }}" alt="" width="100" height="75" loading="lazy">
       </a>

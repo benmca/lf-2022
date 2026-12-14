@@ -12,6 +12,9 @@ window.addEventListener('DOMContentLoaded', function() {
         wrap: jsPlayer,
         player: jsPlayer.querySelector('audio'),
         wrapList: (vDoc.querySelector('.playlist-wrap') || {}),
+        // The list of minutes below the player on tag pages, if any
+        pageList: (vDoc.querySelector('.minute-list') || {}),
+        pageItems: {},
         currentTime: (jsPlayer.querySelector('.current-time') || {}),
         durationTime: (jsPlayer.querySelector('.duration-time') || {}),
         seekBar: (jsPlayer.querySelector('.seek-bar') || {
@@ -78,6 +81,7 @@ window.addEventListener('DOMContentLoaded', function() {
         jsPlayer.seekInterval = setInterval(jsPlayer.updateSeek, 500);
         jsPlayer.waitForDuration();
         jsPlayer.startDebugPoll();
+        jsPlayer.syncSelection();
       };
       jsPlayer.pauseClicked = function jsPlayerPauseClicked() {
         clearInterval(jsPlayer.seekInterval);
@@ -92,6 +96,7 @@ window.addEventListener('DOMContentLoaded', function() {
         jsPlayer.pauseButton.style.display = 'none';
         jsPlayer.playing = false;
         jsPlayer.player.pause();
+        jsPlayer.syncSelection();
       };
       jsPlayer.mediaEnded = function jsPlayerMediaEnded() {
         var nextIdx = jsPlayer.getNextIdx();
@@ -139,22 +144,26 @@ window.addEventListener('DOMContentLoaded', function() {
               jsPlayer.trackCount++;
             }
           }
+          jsPlayer.loadPageItems();
           jsPlayer.applyOrder(jsPlayer.order);
         }
       };
-      jsPlayer.loadTrack = function jsPlayerLoadTrack(idx) {
-        var list = jsPlayer.wrapList.tagName ? jsPlayer.wrapList.querySelectorAll('ol > li') : [],
-          len = list.length,
-          i;
-        for (i = 0; i < len; i++) {
-          if (list[i].classList) {
-            if (i == idx) {
-              list[i].classList.add('sel');
-            } else {
-              list[i].classList.remove('sel');
-            }
-          }
+      // Match the page list's rows (data-posturl) to tracks, by track id
+      jsPlayer.loadPageItems = function jsPlayerLoadPageItems() {
+        if (!jsPlayer.pageList.tagName) {
+          return;
         }
+        var byUrl = {};
+        Array.prototype.forEach.call(jsPlayer.pageList.querySelectorAll('li[data-posturl]'), function(li) {
+          byUrl[li.dataset.posturl] = li;
+        });
+        jsPlayer.baseTracks.forEach(function(track) {
+          if (byUrl[track.posturl]) {
+            jsPlayer.pageItems[track.id] = byUrl[track.posturl];
+          }
+        });
+      };
+      jsPlayer.loadTrack = function jsPlayerLoadTrack(idx) {
         jsPlayer.titleText[vDoc.body.textContent ? 'textContent' : 'innerHTML'] = jsPlayer.tracks[idx].name;
         jsPlayer.artistText[vDoc.body.textContent ? 'textContent' : 'innerHTML'] = jsPlayer.tracks[idx].artist;
         var postNumber = jsPlayer.wrap.querySelector('.post-number');
@@ -178,6 +187,7 @@ window.addEventListener('DOMContentLoaded', function() {
         });
         jsPlayer.idx = idx;
         jsPlayer.currentTrackId = jsPlayer.tracks[idx].id;
+        jsPlayer.syncSelection();
         if (jsPlayer.player.load) {
           jsPlayer.player.load();
         }
@@ -261,7 +271,8 @@ window.addEventListener('DOMContentLoaded', function() {
         var parent = event.target.parentNode;
         if (parent.parentNode.tagName.toLowerCase() === 'ol') {
           event.preventDefault();
-          jsPlayer.playTrack(parseInt(parent.dataset.idx, 10), {
+          // By track id, not list position: in shuffle the list is in play order
+          jsPlayer.playTrack(jsPlayer.findIndexById(parseInt(parent.dataset.baseIdx, 10)), {
             resetShuffle: true
           });
         }
@@ -406,23 +417,48 @@ window.addEventListener('DOMContentLoaded', function() {
         }
         return 0;
       };
+      // Mark the current track in the playlist and the page list, and
+      // whether it's playing
       jsPlayer.syncSelection = function jsPlayerSyncSelection() {
-        var list = jsPlayer.wrapList.tagName ? jsPlayer.wrapList.querySelectorAll('ol > li') : [];
-        var i;
-        for (i = 0; i < list.length; i++) {
-          if (list[i].classList) {
-            if (i === jsPlayer.idx) {
-              list[i].classList.add('sel');
-            } else {
-              list[i].classList.remove('sel');
-            }
+        var current = jsPlayer.currentTrackId;
+        jsPlayer.baseListItems.forEach(function(li, id) {
+          li.classList.toggle('sel', id === current);
+        });
+        Object.keys(jsPlayer.pageItems).forEach(function(key) {
+          var id = parseInt(key, 10),
+            li = jsPlayer.pageItems[key];
+          li.classList.toggle('is-current', id === current);
+          li.classList.toggle('is-playing', id === current && jsPlayer.playing);
+        });
+      };
+      // Track ids in the order they'll play: the shuffle sequence (played,
+      // then upcoming) when shuffle is on, otherwise the current order
+      jsPlayer.playOrderIds = function jsPlayerPlayOrderIds() {
+        if (jsPlayer.shuffleEnabled) {
+          return jsPlayer.shuffleHistory.concat(jsPlayer.shuffleQueue);
+        }
+        return jsPlayer.tracks.map(function(track) {
+          return track.id;
+        });
+      };
+      // Put the playlist and the page list in play order
+      jsPlayer.syncLists = function jsPlayerSyncLists() {
+        var ol = jsPlayer.wrapList.tagName ? jsPlayer.wrapList.querySelector('ol') : null;
+        jsPlayer.playOrderIds().forEach(function(id) {
+          if (ol && jsPlayer.baseListItems[id]) {
+            ol.appendChild(jsPlayer.baseListItems[id]);
           }
+          if (jsPlayer.pageItems[id]) {
+            jsPlayer.pageList.appendChild(jsPlayer.pageItems[id]);
+          }
+        });
+        if (ol) {
+          jsPlayer.playlist = jsPlayer.wrapList.querySelectorAll('ol > li');
         }
       };
       jsPlayer.applyOrder = function jsPlayerApplyOrder(order) {
         var indices = [],
-          i,
-          ol;
+          i;
         for (i = 0; i < jsPlayer.baseTracks.length; i++) {
           indices.push(i);
         }
@@ -432,20 +468,8 @@ window.addEventListener('DOMContentLoaded', function() {
         jsPlayer.tracks = indices.map(function(idx) {
           return jsPlayer.baseTracks[idx];
         });
-        if (jsPlayer.wrapList.tagName) {
-          ol = jsPlayer.wrapList.querySelector('ol');
-          if (ol) {
-            indices.forEach(function(baseIdx, newIdx) {
-              var li = jsPlayer.baseListItems[baseIdx];
-              if (li) {
-                li.dataset.idx = newIdx;
-                ol.appendChild(li);
-              }
-            });
-            jsPlayer.playlist = jsPlayer.wrapList.querySelectorAll('ol > li');
-          }
-        }
         jsPlayer.order = order;
+        jsPlayer.syncLists();
         if (jsPlayer.currentTrackId !== null) {
           jsPlayer.idx = jsPlayer.findIndexById(jsPlayer.currentTrackId);
           jsPlayer.syncSelection();
@@ -482,6 +506,7 @@ window.addEventListener('DOMContentLoaded', function() {
         jsPlayer.shuffleArray(remaining);
         jsPlayer.shuffleQueue = remaining;
         jsPlayer.shuffleHistory = currentId !== null ? [currentId] : [];
+        jsPlayer.syncLists();
       };
       jsPlayer.updateShuffleButton = function jsPlayerUpdateShuffleButton() {
         if (!jsPlayer.shuffleButton.tagName) {
@@ -584,6 +609,7 @@ window.addEventListener('DOMContentLoaded', function() {
         } else {
           jsPlayer.shuffleQueue = [];
           jsPlayer.shuffleHistory = [];
+          jsPlayer.syncLists();
         }
         jsPlayer.updateShuffleButton();
       };
@@ -613,7 +639,9 @@ window.addEventListener('DOMContentLoaded', function() {
       jsPlayer.getPrevIdx = function jsPlayerGetPrevIdx() {
         if (jsPlayer.shuffleEnabled) {
           if (jsPlayer.shuffleHistory.length > 1) {
-            jsPlayer.shuffleHistory.pop();
+            // Put the track we're leaving back at the front of the queue, so
+            // next returns to it and the sequence (and lists) stay whole
+            jsPlayer.shuffleQueue.unshift(jsPlayer.shuffleHistory.pop());
             return jsPlayer.findIndexById(jsPlayer.shuffleHistory[jsPlayer.shuffleHistory.length - 1]);
           }
           return null;
