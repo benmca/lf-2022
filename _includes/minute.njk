@@ -27,7 +27,7 @@ eleventyComputed:
 
 <h1 class="post-title">{{ title }}</h1>
 <p class="subtitle">Minute <span class="numeral">{{ postnumber }}</span></p>
-<section class="column">
+<section>
     <p class="tags-anchor">
         <span class="marginnote always tags">
             {%- for t in tags %}
@@ -44,9 +44,9 @@ eleventyComputed:
     {% if '2025.05.break' in tags %}
         <p><a href='/main/{{ lastyear }}/'>Last year’s post.</a></p>
     {% endif %}
-
-    {{ content | safe }}
-
+</section>
+{{ content | tufteSections | safe }}
+<section>
     <nav class="prev-next">
         {% if previousPost %}
             <a class="prev" href="{{ previousPost.url | url }}">← prev</a>
@@ -56,6 +56,5 @@ eleventyComputed:
             <a class="next" href="{{ nextPost.url | url }}">next →</a>
         {% endif %}
     </nav>
-
-    {% include "comments.njk" %}
 </section>
+{% include "comments.njk" %}

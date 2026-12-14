@@ -5,63 +5,38 @@
   @include mixins.label;
 }
 
-// Tufte's main text column. Margin notes float into the space to its right.
-.column {
+// tufte.css sets the 55% text measure on section > p, footer, table (and
+// slightly narrower on lists and code). Give the other things that sit
+// directly in a section here the same measure, so margin notes line up.
+section > audio,
+section > nav,
+section > iframe,
+section > div:not(.fullwidth):not(.table-wrapper):not(.iframe-wrapper) {
   width: variables.$column;
 
   @media (max-width: variables.$narrow) {
     width: 100%;
   }
+}
 
-  // tufte.css sets these widths on section > p etc; inside .column the
-  // column itself already sets the measure
-  > p,
-  > ul,
-  > ol,
-  > dl,
-  > table,
-  > footer,
-  > hr,
-  > blockquote,
-  > pre > code {
-    width: auto;
-  }
+section iframe {
+  max-width: 100%;
+}
 
-  > figure {
-    max-width: 100%;
-  }
+// Video embeds come with fixed 560x315 attributes; keep them 16:9 at the
+// column width instead of stretching
+section iframe[src*="youtube"] {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
 
-  // Markdown "# heading" inside a post reads as a section heading
-  h1 {
-    font-style: italic;
-    font-size: 2.2rem;
-    margin-top: 2.1rem;
-    margin-bottom: 1.4rem;
-  }
-
-  img {
-    max-width: 100%;
-  }
-
-  iframe {
-    max-width: 100%;
-  }
-
-  pre {
-    white-space: pre-wrap;
-    word-break: break-word;
-    font-size: 0.9rem;
-  }
-
-  ul,
-  ol {
-    padding-left: 1.5rem;
-  }
+section pre {
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 audio {
   display: block;
-  width: 100%;
 }
 
 // Margin notes that should stay visible on narrow screens (tufte.css hides

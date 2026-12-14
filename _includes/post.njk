@@ -4,22 +4,26 @@ layout: base.njk
 
 <h1 class="post-title">{{ title }}</h1>
 <p class="subtitle">{{ date | friendlyDate('d LLLL yyyy') }}</p>
-<section class="column">
-    <p class="tags-anchor">
-        <span class="marginnote always tags">
-            {%- for t in tags %}
-                {%- if t in collections.tagList %}
+{% set shownTags = [] %}
+{% for t in tags %}{% if t in collections.tagList %}{% if shownTags.push(t) %}{% endif %}{% endif %}{% endfor %}
+{% set showFigure = bgImg and bgImg != '/img/default-bg.jpg' %}
+{% if shownTags.length or showFigure %}
+<section>
+    {% if shownTags.length %}
+        <p class="tags-anchor">
+            <span class="marginnote always tags">
+                {%- for t in shownTags %}
                     <a href='/main{{ "/tags/" + t | url }}/'>{{ t }}</a>
-                {%- endif %}
-            {%- endfor %}
-        </span>
-    </p>
-    {% if bgImg and bgImg != '/img/default-bg.jpg' %}
+                {%- endfor %}
+            </span>
+        </p>
+    {% endif %}
+    {% if showFigure %}
         <figure class="post-figure">
             <img src="{{ bgImg | url | display }}" alt="">
         </figure>
     {% endif %}
-    {{ content | openImagesInNewWindow | safe }}
-
-    {% include "comments.njk" %}
 </section>
+{% endif %}
+{{ content | tufteSections(true) | safe }}
+{% include "comments.njk" %}

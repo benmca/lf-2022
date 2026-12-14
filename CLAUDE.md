@@ -75,9 +75,13 @@ Key collections:
 - `minutesByMonth` — calendar grid grouping of minute posts (weeks/days)
 - `tagList` — all unique tags, excluding system tags (`posts`, `all`, `1min`, `listen`, `blog`, `2025.02.break`)
 
-Custom shortcodes: `audioPlayer`, `player`, `abc` (ABC music notation via abcjs)
+Custom shortcodes: `audioPlayer`, `player`, `abc` (ABC music notation via abcjs), and Tufte ones for posts:
+- `text{% sidenote %}Numbered note.{% endsidenote %} more text` and `{% marginnote %}…{% endmarginnote %}` (unnumbered) — inline, keep inside one paragraph; markdown works inside
+- `{% figure "/main/img/x.jpg", "Caption" %}` (main column, caption in the margin) or `{% figure "/main/img/x.jpg", "Caption", "fullwidth" %}` — on its own line; captions are plain text/HTML, not markdown
 
-Custom filters: `readableDate`, `htmlDateString`, `friendlyDate`, `thumb` (swaps `/img/` → `/thumbs/`), `display` (`/img/…png|jpg` → `/display/…webp`), `head`, `itemsByTag`, `urlencode`, `openImagesInNewWindow`
+Markdown headings render one level down (`#` → h2, `##` → h3): Tufte reserves h1 for the page title.
+
+Custom filters: `readableDate`, `htmlDateString`, `friendlyDate`, `thumb` (swaps `/img/` → `/thumbs/`), `display` (`/img/…png|jpg` → `/display/…webp`), `head`, `itemsByTag`, `urlencode`, `tufteSections` (splits rendered content into a `<section>` per h2, turns image-only paragraphs into `<figure>`s, and with `true` links images to open in a new tab)
 
 SCSS compilation is handled as an Eleventy template format (not a separate build step). Path prefix is `/main/`.
 
@@ -91,7 +95,7 @@ _includes/base.njk          → HTML shell (head, meta, styles)
   _includes/calendar.njk    → Month calendar grid view
 ```
 
-Styles are in `_includes/_styles/` (modular SCSS: layout, nav, typography, variables, mixins, 1min-player), layered over [tufte-css](https://github.com/edwardtufte/tufte-css) (npm `tufte-css`, compiled into `style/styles.css`; its ET Book fonts are passthrough-copied to `style/et-book/`). Prose goes in a `.column` (Tufte's 55% measure) so `.marginnote`s can sit in the right margin; colors come from CSS custom properties in `reset.scss`, which follow tufte.css's dark mode. Talkyard comments (`_includes/comments.njk`) render in a cross-origin iframe the site CSS can't reach; their styling is `talkyard-custom.css`, pasted by hand into Talkyard admin → Customize → CSS (not built or deployed).
+Styles are in `_includes/_styles/` (modular SCSS: layout, nav, typography, variables, mixins, 1min-player), layered over [tufte-css](https://github.com/edwardtufte/tufte-css) (npm `tufte-css`, compiled into `style/styles.css`; its ET Book fonts are passthrough-copied to `style/et-book/`). Pages follow Tufte's structure: `<article>` (in `base.njk`) → `h1` + `p.subtitle` → `<section>`s, with tufte.css's own `section > p` rules setting the 55% text measure that margin notes float beside (`typography.scss` extends it to audio, nav and divs); colors come from CSS custom properties in `reset.scss`, which follow tufte.css's dark mode. Talkyard comments (`_includes/comments.njk`) render in a cross-origin iframe the site CSS can't reach; their styling is `talkyard-custom.css`, pasted by hand into Talkyard admin → Customize → CSS (not built or deployed).
 
 ### Feeds
 

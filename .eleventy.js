@@ -12,15 +12,74 @@ const { weeksToDays, monthsInQuarter, isFirstDayOfMonth } = require("date-fns");
 
 module.exports = function (eleventyConfig) {
 
-    eleventyConfig.addFilter('openImagesInNewWindow', (content) => {
-        const $ = cheerio.load(content);
+    // Lays out rendered post content the way Tufte CSS expects:
+    // - a paragraph holding only an image becomes a <figure> (Tufte: "don't
+    //   wrap figures in a paragraph tag")
+    // - with linkImages, each image not already in a link opens in a new tab
+    // - content is split into a <section> per h2 (markdown "#", see the
+    //   heading demotion below), which is what tufte.css sizes text against
+    eleventyConfig.addFilter("tufteSections", (content, linkImages = false) => {
+        const $ = cheerio.load(content || "", null, false);
 
-        $('img').each((i, img) => {
-            const src = $(img).attr('src');
-            $(img).wrap(`<a href="${src}" target="_blank"></a>`);
+        $("p").each((i, p) => {
+            const $p = $(p);
+            const kids = $p.children();
+            const onlyImage = kids.length === 1 && $p.text().trim() === "" &&
+                (kids.is("img") || (kids.is("a") && kids.children().length === 1 && kids.children().is("img")));
+            if (onlyImage) {
+                $p.replaceWith($("<figure></figure>").append(kids));
+            }
         });
 
-        return $.html();
+        if (linkImages) {
+            $("img").each((i, img) => {
+                if ($(img).closest("a").length) return;
+                $(img).wrap(`<a href="${$(img).attr("src")}" target="_blank"></a>`);
+            });
+        }
+
+        const sections = [];
+        let current = [];
+        const flush = () => {
+            const html = current.map(node => $.html(node)).join("");
+            if (html.trim()) sections.push(`<section>${html}</section>`);
+            current = [];
+        };
+        $.root().contents().each((i, node) => {
+            if (node.type === "tag" && node.name === "h2") flush();
+            current.push(node);
+        });
+        flush();
+        return sections.join("\n");
+    });
+
+    // Tufte sidenotes and margin notes, for use inside a paragraph:
+    //   text{% sidenote %}A numbered note in the margin.{% endsidenote %} more text
+    //   text{% marginnote %}An unnumbered note.{% endmarginnote %} more text
+    // On narrow screens tufte.css hides them behind a tappable number or ⊕.
+    // Notes are inline HTML, so keep them inside one paragraph (no blank lines).
+    // ids only need to be unique within a page, so a running count is enough.
+    let noteCount = 0;
+    const note = (kind, label, content) => {
+        const id = `${kind === "sidenote" ? "sn" : "mn"}-${++noteCount}`;
+        return `<label for="${id}" class="margin-toggle${kind === "sidenote" ? " sidenote-number" : ""}">${label}</label>` +
+            `<input type="checkbox" id="${id}" class="margin-toggle"/>` +
+            `<span class="${kind}">${content.trim()}</span>`;
+    };
+    eleventyConfig.addPairedShortcode("sidenote", content => note("sidenote", "", content));
+    eleventyConfig.addPairedShortcode("marginnote", content => note("marginnote", "&#8853;", content));
+
+    // Figures, on a line of their own:
+    //   {% figure "/main/img/x.jpg", "Caption" %}               main column, caption in the margin
+    //   {% figure "/main/img/x.jpg", "Caption", "fullwidth" %}  (almost) the page's full width
+    // Captions are plain text/HTML: markdown isn't processed inside them.
+    eleventyConfig.addShortcode("figure", (src, caption = "", size = "") => {
+        const alt = String(caption).replace(/<[^>]*>/g, "").replace(/"/g, "&quot;");
+        const img = `<img src="${src}" alt="${alt}">`;
+        if (size === "fullwidth") {
+            return `<figure class="fullwidth">${img}${caption ? `<figcaption>${caption}</figcaption>` : ""}</figure>`;
+        }
+        return `<figure>${caption ? note("marginnote", "&#8853;", caption) : ""}${img}</figure>`;
     });
 
     eleventyConfig.addTemplateFormats("scss");
@@ -180,6 +239,15 @@ module.exports = function (eleventyConfig) {
     let markdownLibrary = markdownIt({
         html: true,
         linkify: false
+    });
+    // Tufte CSS reserves h1 for the page title and h2/h3 for sections, so
+    // markdown headings drop a level: "#" renders as h2, "##" as h3
+    markdownLibrary.core.ruler.push("demote_headings", state => {
+        state.tokens.forEach(token => {
+            if (token.type === "heading_open" || token.type === "heading_close") {
+                token.tag = "h" + Math.min(6, Number(token.tag[1]) + 1);
+            }
+        });
     });
     eleventyConfig.setLibrary("md", markdownLibrary);
 

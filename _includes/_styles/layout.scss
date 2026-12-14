@@ -23,24 +23,10 @@ h1.post-title {
     margin-top: 1rem;
   }
 
-  // The name and role are ###### and #### in index.md
-  h6 {
-    font-size: 3.2rem;
-    font-weight: 400;
-    line-height: 1;
-    margin: 2rem 0 0.5rem;
-  }
-
-  h4 {
-    font-size: 1.8rem;
-    font-style: italic;
-    font-weight: 400;
-    line-height: 1;
-    margin: 0 0 2rem;
-  }
-
-  br {
-    display: none;
+  // Name (h1) and role (p.subtitle) come from tufte.css; just tighten
+  // the gap under the photo
+  h1 {
+    margin-top: 2rem;
   }
 }
 
@@ -85,12 +71,18 @@ h1.post-title {
 /* comments (the inside of the Talkyard iframe is styled by talkyard-custom.css) */
 .comments {
   margin-top: 3rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--rule);
 }
 
+// The rule sits on the heading so it spans the text column, not the section
 h2.comments-title {
-  margin-top: 1rem;
+  width: variables.$column;
+  margin-top: 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+
+  @media (max-width: variables.$narrow) {
+    width: 100%;
+  }
 }
 
 // Talkyard sizes its iframe to fit the comments; keep it to the column
