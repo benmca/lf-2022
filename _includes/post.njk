@@ -21,11 +21,5 @@ layout: base.njk
     {% endif %}
     {{ content | openImagesInNewWindow | safe }}
 
-    <script>talkyardServerUrl='https://site-1gfho50lo1.talkyard.net';</script>
-    <script async defer src="https://c1.ty-cdn.net/-/talkyard-comments.min.js"></script>
-    <!-- You can specify a per page discussion id on the next line, if your URLs might change. -->
-    <div class="talkyard-comments" data-discussion-id="">
-        <noscript>Please enable Javascript to view comments.</noscript>
-        <p class="meta">Comments powered by <a href="https://www.talkyard.io">Talkyard</a>.</p>
-    </div>
+    {% include "comments.njk" %}
 </section>

@@ -1,0 +1,127 @@
+/*
+  Listen Faster: Tufte look for the embedded Talkyard comments.
+  Talkyard renders comments in its own iframe, so the site stylesheet can't
+  reach them. Paste this into Talkyard admin → Customize → CSS:
+  https://site-1gfho50lo1.talkyard.net/-/admin/customize/css-js
+  Keep in sync with _includes/_styles/reset.scss (colors) by hand.
+*/
+
+:root {
+  --ty-paper: #fffff8;
+  --ty-ink: #111;
+  --ty-muted: #666;
+  --ty-rule: #ccc;
+  --ty-serif: Palatino, "Palatino Linotype", "Palatino LT STD", "Book Antiqua", Georgia, serif;
+}
+
+/* The iframe follows the OS setting, the same as the site */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ty-paper: #151515;
+    --ty-ink: #ddd;
+    --ty-muted: #999;
+    --ty-rule: #444;
+  }
+}
+
+html,
+body,
+.dw-page,
+.dw-p,
+.dw-p-hd,
+.dw-p-bd {
+  background: var(--ty-paper) !important;
+}
+
+html,
+body,
+.dw-page,
+.dw-page .btn,
+.dw-page .dw-a,
+.dw-p-bd {
+  font-family: var(--ty-serif) !important;
+  color: var(--ty-ink) !important;
+}
+
+/* Comment text: about Tufte's margin-note size */
+.dw-p-bd,
+.dw-p-bd-blk,
+.dw-p-bd-blk p,
+.dw-p-bd-blk li {
+  font-family: var(--ty-serif) !important;
+  color: var(--ty-ink) !important;
+  font-size: 17px !important;
+  line-height: 1.45 !important;
+}
+
+.dw-p-bd a {
+  color: inherit !important;
+  text-decoration: underline !important;
+  text-underline-offset: 0.1em;
+}
+
+/* Author and date */
+.esP_By_F {
+  color: var(--ty-ink) !important;
+  font-weight: normal !important;
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+  font-size: 16px !important;
+}
+
+.n_EdAt,
+.dw-ago {
+  opacity: 1 !important;
+  color: var(--ty-muted) !important;
+  font-style: italic;
+}
+
+.esAvtr {
+  border-radius: 0 !important;
+  background: var(--ty-rule) !important;
+  color: var(--ty-ink) !important;
+}
+
+/* "N comments / Popular first / Log In" bar: a plain rule, no grey band */
+.dw-cmts-tlbr {
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px solid var(--ty-rule) !important;
+}
+
+.dw-cmts-count {
+  font-style: italic;
+  font-size: 20px !important;
+  color: var(--ty-ink) !important;
+}
+
+/* Buttons: flat, square, ink-colored */
+.dw-page .btn,
+.dw-page .dw-a-reply {
+  background: transparent !important;
+  color: var(--ty-ink) !important;
+  border: 1px solid var(--ty-rule) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+}
+
+.dw-page .btn:hover,
+.dw-page .dw-a-reply:hover {
+  border-color: var(--ty-ink) !important;
+}
+
+/* Talkyard colors "Log In" with a more specific rule of its own */
+.dw-page .dw-cmts-tlbr .dw-u-lgi-lgo .dw-a-login.btn.btn-primary {
+  color: var(--ty-ink) !important;
+}
+
+.dw-page .caret {
+  border-top-color: var(--ty-ink) !important;
+}
+
+/* Like / link / flag icons */
+.dw-page .dw-a:not(.dw-a-reply) {
+  color: var(--ty-muted) !important;
+}
