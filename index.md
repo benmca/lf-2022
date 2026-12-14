@@ -12,9 +12,8 @@ title: Listen Faster - Music by Ben McAllister
 ![photo of Ben McAllister](/main/img/ben-danette-piano-color-800x800.png)
 <!-- [*Photo by Danette Davis*](https://www.danettedavis.com/) -->
 
-###### Ben McAllister 
-#### Composer | Guitarist
-<br/><br/><br/>
+<h1>Ben McAllister</h1>
+<p class="subtitle">Composer | Guitarist</p>
 
 <!-- 
 # Latest Projects
