@@ -1,0 +1,11 @@
+{# Tag cloud: every tag that has a page. On a tag page, `tag` marks the current one #}
+<section class="tag-cloud">
+  <h2>By tag</h2>
+  <p class="tags">
+    {%- for t in collections.tagList %}
+      {%- if t not in ["2025.05.break", "break"] %}
+        <a href='/main{{ "/tags/" + t | url }}/'{% if t == tag %} aria-current="page"{% endif %}>{{ t }}</a>
+      {%- endif %}
+    {%- endfor %}
+  </p>
+</section>

@@ -38,6 +38,12 @@ $player-width: 680px;
   line-height: 2;
 }
 
+// The tag whose page this is
+.tags a[aria-current] {
+  font-weight: bold;
+  text-decoration: none;
+}
+
 
 /* Audio Player */
 .player-wrap {

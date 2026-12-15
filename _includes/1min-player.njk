@@ -12,14 +12,5 @@ layout: base.njk
   {# js/offline.js fills this in where the browser can save audio #}
   <div class="offline-saver" hidden></div>
 
-  <section>
-    <h2>By tag</h2>
-    <p class="tags">
-      {%- for t in collections.tagList %}
-        {%- if t not in ["2025.05.break", "break"] %}
-          <a href='/main{{ "/tags/" + t | url }}/'>{{ t }}</a>
-        {%- endif %}
-      {%- endfor %}
-    </p>
-  </section>
+  {% include "tag-cloud.njk" %}
 </div>
