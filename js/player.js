@@ -77,7 +77,16 @@ window.addEventListener('DOMContentLoaded', function() {
         jsPlayer.pauseButton.style.display = 'block';
         jsPlayer.playButton.style.display = 'none';
         jsPlayer.playing = true;
-        jsPlayer.player.play();
+        var playing = jsPlayer.player.play();
+        if (playing && playing.catch) {
+          // The error event covers a load that fails from here on; this
+          // covers one that had already failed before play was pressed
+          playing.catch(function() {
+            if (jsPlayer.player.error) {
+              jsPlayer.mediaFailed();
+            }
+          });
+        }
         jsPlayer.seekInterval = setInterval(jsPlayer.updateSeek, 500);
         jsPlayer.waitForDuration();
         jsPlayer.startDebugPoll();
@@ -99,7 +108,7 @@ window.addEventListener('DOMContentLoaded', function() {
         jsPlayer.syncSelection();
       };
       jsPlayer.mediaEnded = function jsPlayerMediaEnded() {
-        var nextIdx = jsPlayer.getNextIdx();
+        var nextIdx = jsPlayer.getPlayableIdx(jsPlayer.getNextIdx);
         if (nextIdx !== null) {
         jsPlayer.playTrack(nextIdx);
           return;
@@ -109,6 +118,45 @@ window.addEventListener('DOMContentLoaded', function() {
           jsPlayer.idx = 0;
           jsPlayer.loadTrack(jsPlayer.idx);
         }
+      };
+      // A track that won't load while playing: usually no signal, so carry on
+      // with the next one stored on this device, or stop if there isn't one
+      jsPlayer.mediaFailed = function jsPlayerMediaFailed() {
+        if (!jsPlayer.playing) {
+          return;
+        }
+        var nextIdx = jsPlayer.getPlayableIdx(jsPlayer.getNextIdx, true);
+        if (nextIdx !== null) {
+          jsPlayer.playTrack(nextIdx);
+        } else {
+          jsPlayer.pauseClicked();
+        }
+      };
+      // Step with getNextIdx or getPrevIdx, passing over tracks that aren't
+      // stored on this device (js/offline.js) when there's no signal. With
+      // nothing to play that way, stays put and returns null
+      jsPlayer.getPlayableIdx = function jsPlayerGetPlayableIdx(step, storedOnly) {
+        var idx = jsPlayer.idx,
+          queue = jsPlayer.shuffleQueue.slice(),
+          history = jsPlayer.shuffleHistory.slice(),
+          next = step();
+        if (!vWin.lfOffline || (!storedOnly && vWin.navigator.onLine !== false)) {
+          return storedOnly ? null : next;
+        }
+        while (next !== null && !vWin.lfOffline.has(jsPlayer.tracks[next].file)) {
+          jsPlayer.idx = next;
+          next = step();
+        }
+        jsPlayer.idx = idx;
+        if (next === null) {
+          jsPlayer.shuffleQueue = queue;
+          jsPlayer.shuffleHistory = history;
+        }
+        return next;
+      };
+      // Tell js/offline.js the track, play state or order changed
+      jsPlayer.announce = function jsPlayerAnnounce() {
+        vDoc.dispatchEvent(new CustomEvent('player:change'));
       };
       jsPlayer.loadTracklist = function jsPlayerLoadPlaylist() {
         jsPlayer.playlist = jsPlayer.wrapList.tagName ? jsPlayer.wrapList.querySelectorAll('ol > li') : [];
@@ -138,6 +186,7 @@ window.addEventListener('DOMContentLoaded', function() {
                 'imgurl': tmp.dataset.imgurl,
                 'posturl': tmp.dataset.posturl,
                 'postnumber': tmp.dataset.postnumber,
+                'bytes': parseInt(tmp.dataset.length, 10) || 0,
                 'durationText': durationText,
                 'durationSeconds': jsPlayer.parseDuration(durationText)
               });
@@ -228,6 +277,9 @@ window.addEventListener('DOMContentLoaded', function() {
         }
         var key = (event.key || '').toLowerCase(); // caps lock still works
         if (key === ' ' || key === 'spacebar') {
+          if (tag === 'button') {
+            return; // space presses a focused button
+          }
           event.preventDefault(); // otherwise space scrolls the playlist
           if (jsPlayer.playing) {
             jsPlayer.pauseClicked();
@@ -394,7 +446,7 @@ window.addEventListener('DOMContentLoaded', function() {
       };
       jsPlayer.prevClicked = function jsPlayerPrevClicked(event) {
         event.preventDefault();
-        var prevIdx = jsPlayer.getPrevIdx();
+        var prevIdx = jsPlayer.getPlayableIdx(jsPlayer.getPrevIdx);
         if (prevIdx !== null) {
           jsPlayer.idx = prevIdx;
           if (jsPlayer.playing) {
@@ -412,7 +464,7 @@ window.addEventListener('DOMContentLoaded', function() {
       };
       jsPlayer.nextClicked = function jsPlayerNextClicked(event) {
         event.preventDefault();
-        var nextIdx = jsPlayer.getNextIdx();
+        var nextIdx = jsPlayer.getPlayableIdx(jsPlayer.getNextIdx);
         if (nextIdx !== null) {
           jsPlayer.idx = nextIdx;
           if (jsPlayer.playing) {
@@ -454,6 +506,7 @@ window.addEventListener('DOMContentLoaded', function() {
           li.classList.toggle('is-current', id === current);
           li.classList.toggle('is-playing', id === current && jsPlayer.playing);
         });
+        jsPlayer.announce();
       };
       // Track ids in the order they'll play: the shuffle sequence (played,
       // then upcoming) when shuffle is on, otherwise the current order
@@ -479,6 +532,7 @@ window.addEventListener('DOMContentLoaded', function() {
         if (ol) {
           jsPlayer.playlist = jsPlayer.wrapList.querySelectorAll('ol > li');
         }
+        jsPlayer.announce();
       };
       jsPlayer.applyOrder = function jsPlayerApplyOrder(order) {
         var indices = [],
@@ -626,7 +680,7 @@ window.addEventListener('DOMContentLoaded', function() {
         if (jsPlayer.shuffleEnabled) {
           // Jump straight to a random track; prev returns to the one we left
           jsPlayer.resetShuffleQueue();
-          var nextIdx = jsPlayer.getNextIdx();
+          var nextIdx = jsPlayer.getPlayableIdx(jsPlayer.getNextIdx);
           if (nextIdx !== null) {
             jsPlayer.showTrack(nextIdx);
           }
@@ -708,6 +762,7 @@ window.addEventListener('DOMContentLoaded', function() {
           if (jsPlayer.tracks.length > 0 && jsPlayer.player) {
             jsPlayer.player.preload = 'metadata';
             jsPlayer.player.addEventListener('ended', jsPlayer.mediaEnded, true);
+            jsPlayer.player.addEventListener('error', jsPlayer.mediaFailed, true);
             jsPlayer.player.addEventListener('loadedmetadata', jsPlayer.setDuration, true);
             jsPlayer.player.addEventListener('loadeddata', jsPlayer.setDuration, true);
             jsPlayer.player.addEventListener('durationchange', jsPlayer.setDuration, true);
@@ -765,6 +820,9 @@ window.addEventListener('DOMContentLoaded', function() {
             vDoc.addEventListener('keydown', jsPlayer.keyPressed);
             jsPlayer.wrap.className += ' enabled';
             jsPlayer.loadTrack(jsPlayer.idx);
+            if (vWin.lfOffline && jsPlayer.baseTracks.length) {
+              vWin.lfOffline.start(jsPlayer);
+            }
           }
         }
       };

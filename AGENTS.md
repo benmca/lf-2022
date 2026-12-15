@@ -39,6 +39,7 @@ The design is [Tufte CSS](https://edwardtufte.github.io/tufte-css/) (npm `tufte-
 - CSS and `player.js` URLs carry a content hash via the `hashed` filter, because the server caches them for a year. Keep new asset links on `hashed`.
 - Talkyard comments render in a cross-origin iframe the site CSS can't reach. Their styling is `talkyard-custom.css`, which the owner pastes into Talkyard admin → Customize → CSS by hand.
 - `js/player.js` drives the player on `/main/player/` and tag pages. On tag pages it keeps the `.minute-list` rows (matched by `data-posturl`) in play order and marks the current one.
+- Offline listening: `js/offline.js` fills the browser's caches ("Save for offline" on tag pages, plus the next two tracks while one plays) and `sw.js`, the service worker at `/main/sw.js`, answers from them. Saved files are served cache-first, so a changed asset needs a new URL (`hashed`). Test by saving a tag, then stopping the dev server and reloading.
 
 ## Code style and commits
 

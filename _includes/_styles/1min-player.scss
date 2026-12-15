@@ -906,6 +906,27 @@ input.seek-bar[type=range]:focus::-ms-fill-upper {
   background-color: #46aaff;
 }
 
+// "Save for offline" control on tag pages, built by js/offline.js
+.offline-saver {
+  max-width: $player-width;
+  margin: 0.75em 0 0;
+  text-align: center;
+  font-size: 1.1rem;
+  line-height: 1.5;
+  color: var(--muted);
+
+  button {
+    margin: 0.25rem 0.3rem;
+    padding: 0.35em 0.8em;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+  }
+}
+
 // Keyboard shortcut hint under the player (hidden on touch-only devices)
 p.player-keys-hint {
   max-width: $player-width;

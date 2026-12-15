@@ -19,6 +19,8 @@ layout: base.njk
   {% set playerTracks = tagposts %}
   {% set playerExtraClass = "tagpage " %}
   {% include "minutes-player.njk" %}
+  {# js/offline.js fills this in where the browser can save audio #}
+  <div class="offline-saver" hidden></div>
 </div>
 
 <ol class="minute-list">

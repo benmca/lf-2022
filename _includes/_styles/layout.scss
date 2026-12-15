@@ -233,7 +233,17 @@ li.day {
     }
   }
 
+  // Saved for offline (js/offline.js). "playing" comes second so it wins:
+  // both together are too long for a phone
+  > li.is-saved .minute-number::after {
+    content: " · saved";
+  }
+
   > li.is-playing .minute-number::after {
     content: " · playing";
+  }
+
+  &.is-offline > li:not(.is-saved) {
+    opacity: 0.4;
   }
 }

@@ -133,6 +133,8 @@ module.exports = function (eleventyConfig) {
     eleventyConfig.addPassthroughCopy("snd");
     eleventyConfig.addPassthroughCopy("assets");
     eleventyConfig.addPassthroughCopy("js");
+    // At the top of the site, since a service worker only covers its own folder
+    eleventyConfig.addPassthroughCopy("sw.js");
     // ET Book webfonts, referenced by tufte.css relative to style/styles.css
     eleventyConfig.addPassthroughCopy({ "node_modules/tufte-css/et-book": "style/et-book" });
 
