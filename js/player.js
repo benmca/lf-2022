@@ -277,6 +277,28 @@ window.addEventListener('DOMContentLoaded', function() {
           });
         }
       };
+      // Thumbnails in the page list link to their post. While audio plays,
+      // a tap plays that minute instead, so the music doesn't stop
+      jsPlayer.pageThumbClicked = function jsPlayerPageThumbClicked(event) {
+        var thumb = event.target.closest('.minute-thumb'),
+          li = thumb && thumb.closest('li'),
+          id;
+        if (!li || !jsPlayer.playing) {
+          return;
+        }
+        Object.keys(jsPlayer.pageItems).forEach(function(key) {
+          if (jsPlayer.pageItems[key] === li) {
+            id = parseInt(key, 10);
+          }
+        });
+        if (id === undefined) {
+          return;
+        }
+        event.preventDefault();
+        if (id !== jsPlayer.currentTrackId) {
+          jsPlayer.playTrack(jsPlayer.findIndexById(id), { resetShuffle: true });
+        }
+      };
       jsPlayer.setDuration = function jsPlayerSetDuration() {
         var duration = jsPlayer.getDurationValue();
         var current = jsPlayer.player.currentTime || 0;
@@ -693,6 +715,9 @@ window.addEventListener('DOMContentLoaded', function() {
             jsPlayer.player.addEventListener('timeupdate', jsPlayer.updateSeek, true);
             if (jsPlayer.wrapList.tagName) {
               jsPlayer.wrapList.addEventListener('click', jsPlayer.listClicked, true);
+            }
+            if (jsPlayer.pageList.tagName) {
+              jsPlayer.pageList.addEventListener('click', jsPlayer.pageThumbClicked);
             }
             if (jsPlayer.bigPlayButton.tagName) {
               jsPlayer.bigPlayButton.addEventListener('click', jsPlayer.playClicked, true);
