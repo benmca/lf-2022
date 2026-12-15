@@ -2,18 +2,15 @@
 {% set postslist = collections.posts %}
 <nav>
     <div class="nav-container">
-        <a href="/" class="nav-option">home</a>
-        <a class="nav-option" href="{{ '/main/links/' }}">press</a>
+        {# On phones this splits into two rows, and the nav-* classes set the
+           order: home, sound journal, recordings / blog, press, scores, rss #}
+        <a class="nav-option nav-first" href="/">home</a>
+        <a class="nav-option nav-last" href="{{ '/main/links/' }}">press</a>
         <a class="nav-option" href="{{ '/main/recordings/' }}">recordings</a>
-        <a class="nav-option" href="#blog-menu" data="blog">blog</a>
-        <a class="nav-option" href="https://www.stropes.com/ben-mcallister/">scores</a>
-        <a class="nav-option" href="{{ '/main/1min/' }}">sound journal</a>
-{# 
-        {% for t in navTags %}
-            <a class="nav-option" href="#{{ t }}-menu" data="{{ t }}">{{ t }}</a>
-        {% endfor %}
- #}        
-        <a class="nav-option" href="{{ '/main/rss.xml' }}">rss</a>
+        <a class="nav-option nav-second-row" href="#blog-menu" data="blog">blog</a>
+        <a class="nav-option nav-last" href="https://www.stropes.com/ben-mcallister/">scores</a>
+        <a class="nav-option nav-first" href="{{ '/main/1min/' }}">sound journal</a>
+        <a class="nav-option nav-last" href="{{ '/main/rss.xml' }}">rss</a>
     </div>
     {% for t in navTags %}
         <div id="{{ t }}-menu" class="menu" data="{{ t }}">
