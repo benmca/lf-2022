@@ -89,7 +89,8 @@
     <h2>{{ playlistTitle }}</h2>
     <ol>
       {% for post in playerTracks | reverse %}
-        {% if post.data.audio and '2025.05.break' not in post.data.tags %}
+        {# No length means no MP3: update_mp3_metadata.py fills it in #}
+        {% if post.data.length and '2025.05.break' not in post.data.tags %}
           <li>
             <a href="{{ post.data.audio }}" data-artist="Ben McAllister" data-posturl="{{ post.url | url }}" data-postnumber="{{ post.data.postnumber }}" data-imgurl="{{ post.data.bgImg | url | display }}" data-duration="{{ post.data.duration }}" data-length="{{ post.data.length }}">{{ post.data.date | friendlyDate('dd LLLL yyyy') }}</a>
           </li>

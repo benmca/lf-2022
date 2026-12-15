@@ -9,6 +9,8 @@ layout: base.njk
   {% set playerTracks = collections.minutes %}
   {% set playerExtraClass = "" %}
   {% include "minutes-player.njk" %}
+  {# js/offline.js fills this in where the browser can save audio #}
+  <div class="offline-saver" hidden></div>
 
   <section>
     <h2>By tag</h2>

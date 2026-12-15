@@ -303,6 +303,10 @@ $player-width: 680px;
   background-color: #eee;
   color: #46aaff;
 }
+// No signal, and not saved on this device (js/offline.js)
+.player-wrap .playlist-wrap.is-offline li:not(.is-saved) a {
+  opacity: 0.4;
+}
 
 /* Cover Art (optional playlist) */
 .player-wrap.cover-art.enabled {

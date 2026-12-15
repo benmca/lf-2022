@@ -23,7 +23,7 @@ self.addEventListener('fetch', function(event) {
     return;
   }
   if (request.mode === 'navigate') {
-    if (url.pathname.indexOf('/main/tags/') === 0) {
+    if (/^\/main\/(tags|player)\//.test(url.pathname)) {
       event.respondWith(page(request, url.origin + url.pathname));
     }
   } else if (/\.mp3$/.test(url.pathname)) {
@@ -35,7 +35,7 @@ self.addEventListener('fetch', function(event) {
   }
 });
 
-// Tag pages: the live page when there's signal, the saved one when there
+// Player and tag pages: the live page when there's signal, the saved one when there
 // isn't, or when the network takes too long
 function page(request, key) {
   return caches.match(key, MATCH).then(function(saved) {

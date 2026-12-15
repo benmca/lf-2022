@@ -1,15 +1,17 @@
 // Offline listening for the minutes player.
-// - Tag pages get a "Save for offline" control that stores the page, its
-//   audio and its pictures, in one cache per tag.
+// - Tag pages and the player page get a "Save for offline" control that
+//   stores the page, its audio and its pictures, in one cache per page.
+//   A minute saved from two pages is downloaded once but stored twice, so
+//   removing one page never breaks the other.
 // - Wherever the player is, the next couple of tracks are stored while one
 //   plays, so a short loss of signal doesn't stop the music.
 // sw.js serves what's stored here. player.js calls window.lfOffline.start.
 (function(vWin) {
   'use strict';
-  var SAVED = 'lf-saved:', // + tag page path
+  var SAVED = 'lf-saved:', // + page path
     UPCOMING = 'lf-upcoming',
     LOOKAHEAD = 2,
-    BATCH = 20, // the smaller choice offered on big tags
+    BATCHES = [20, 100], // smaller choices offered on longer lists
     WORKERS = 3,
     ATTEMPTS = 3,
     MATCH = { ignoreVary: true },
@@ -103,12 +105,12 @@
     });
   }
 
-  // ---- Save for offline (tag pages) ----
+  // ---- Save for offline ----
 
   function startSaver(box) {
     var pageUrl = vWin.location.origin + vWin.location.pathname,
       cacheName = SAVED + vWin.location.pathname,
-      saved = {}, // URLs in this tag's cache
+      saved = {}, // URLs in this page's cache
       unavailable = {}, // audio the server doesn't have
       job = null, // the save in progress
       message = '';
@@ -124,19 +126,20 @@
     }
     function megabytes(list) {
       var bytes = list.reduce(function(sum, track) { return sum + track.bytes; }, 0);
-      return Math.max(1, Math.round(bytes / 1e6)) + ' MB';
+      return bytes >= 1e9 ? (bytes / 1e9).toFixed(1) + ' GB' :
+        Math.max(1, Math.round(bytes / 1e6)) + ' MB';
     }
     function minutes(n) {
       return n + (n === 1 ? ' minute' : ' minutes');
     }
 
     // From the current track on, then whatever comes before it
-    function nextBatch() {
+    function nextBatch(size) {
       var ids = player.playOrderIds(),
         at = Math.max(0, ids.indexOf(player.currentTrackId));
       return unsaved(ids.slice(at).concat(ids.slice(0, at)).map(function(id) {
         return player.baseTracks[id];
-      }).filter(function(track) { return !unavailable[track.file]; })).slice(0, BATCH);
+      }).filter(function(track) { return !unavailable[track.file]; })).slice(0, size);
     }
 
     function readSaved() {
@@ -176,12 +179,13 @@
             count + ' of ' + minutes(all.length) + ' saved for offline.' :
             minutes(count) + ' saved for offline.');
         }
-        if (online && left.length > BATCH * 1.5) {
-          var batch = nextBatch();
-          buttons.push(button('Save next ' + batch.length + ' (' + megabytes(batch) + ')', function() {
-            save(nextBatch());
-          }));
-        }
+        BATCHES.forEach(function(size) {
+          if (online && left.length > size * 1.5) {
+            buttons.push(button('Save next ' + size + ' (' + megabytes(nextBatch(size)) + ')', function() {
+              save(nextBatch(size));
+            }));
+          }
+        });
         if (online && left.length) {
           buttons.push(button((count ? 'Save the rest' :
             buttons.length ? 'Save all ' + all.length : 'Save for offline') +
@@ -201,9 +205,11 @@
 
     function markRows() {
       player.baseTracks.forEach(function(track) {
-        if (player.pageItems[track.id]) {
-          player.pageItems[track.id].classList.toggle('is-saved', isSaved(track));
-        }
+        [player.baseListItems[track.id], player.pageItems[track.id]].forEach(function(row) {
+          if (row) {
+            row.classList.toggle('is-saved', isSaved(track));
+          }
+        });
       });
     }
 
@@ -313,7 +319,10 @@
       if (vWin.navigator.storage && vWin.navigator.storage.persist) {
         vWin.navigator.storage.persist().catch(function() {});
       }
-      if (vWin.navigator.wakeLock) {
+      function keepAwake() {
+        if (!vWin.navigator.wakeLock || vDoc.visibilityState !== 'visible') {
+          return;
+        }
         vWin.navigator.wakeLock.request('screen').then(function(lock) {
           wakeLock = lock;
           if (!job) {
@@ -321,6 +330,9 @@
           }
         }).catch(function() {});
       }
+      keepAwake();
+      // The browser drops the lock whenever the page is hidden
+      vDoc.addEventListener('visibilitychange', keepAwake);
       vWin.caches.open(cacheName).then(function(cache) {
         function worker() {
           var track = queue.shift();
@@ -355,6 +367,7 @@
         }
       }).then(function() {
         job = null;
+        vDoc.removeEventListener('visibilitychange', keepAwake);
         if (wakeLock) {
           wakeLock.release();
         }
@@ -370,7 +383,12 @@
     }
 
     function showConnection() {
-      player.pageList.classList.toggle('is-offline', vWin.navigator.onLine === false);
+      // The player page has no list below the player
+      [player.wrapList, player.pageList].forEach(function(list) {
+        if (list.classList) {
+          list.classList.toggle('is-offline', vWin.navigator.onLine === false);
+        }
+      });
       render();
     }
 
