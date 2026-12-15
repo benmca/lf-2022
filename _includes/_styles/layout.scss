@@ -48,6 +48,7 @@ h1.post-title {
 .tags a {
   @include mixins.label;
   margin-right: 0.6em;
+  white-space: nowrap; // keeps guitar-cult in one piece
 }
 
 .prev-next {
