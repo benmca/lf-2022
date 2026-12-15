@@ -178,8 +178,24 @@ li.day {
     object-fit: cover;
   }
 
+  // The title's link covers the whole text block, so a tap anywhere in it
+  // opens the post (the thumbnail plays the minute)
+  .minute-text {
+    position: relative;
+  }
+
   .minute-title {
     font-size: 1.3rem;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+  }
+
+  .minute-thumb {
+    cursor: pointer;
   }
 
   .minute-number {

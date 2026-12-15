@@ -277,13 +277,13 @@ window.addEventListener('DOMContentLoaded', function() {
           });
         }
       };
-      // Thumbnails in the page list link to their post. While audio plays,
-      // a tap plays that minute instead, so the music doesn't stop
+      // A tap on a page-list thumbnail plays that minute (the title links
+      // to the post)
       jsPlayer.pageThumbClicked = function jsPlayerPageThumbClicked(event) {
         var thumb = event.target.closest('.minute-thumb'),
           li = thumb && thumb.closest('li'),
           id;
-        if (!li || !jsPlayer.playing) {
+        if (!li) {
           return;
         }
         Object.keys(jsPlayer.pageItems).forEach(function(key) {
@@ -297,6 +297,8 @@ window.addEventListener('DOMContentLoaded', function() {
         event.preventDefault();
         if (id !== jsPlayer.currentTrackId) {
           jsPlayer.playTrack(jsPlayer.findIndexById(id), { resetShuffle: true });
+        } else if (!jsPlayer.playing) {
+          jsPlayer.playClicked();
         }
       };
       jsPlayer.setDuration = function jsPlayerSetDuration() {
